@@ -23,6 +23,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 // clipping. ACES Filmic is Caitlin's choice (2026-12-01): closer to her Blender renders than AgX, which was also tried.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
+// Sun shadows, for the birds only: they cast, the ground and the birds receive. The shadow area is a small box that
+// follows the hen (see the main loop), so the cost stays low. Look choice, 2026-12-08.
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap; // with shadow.radius below for soft edges (Caitlin: "make the shadow softer")
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#a9c3e3');
@@ -39,6 +43,20 @@ const sunAz = THREE.MathUtils.degToRad(125);
 const sunEl = THREE.MathUtils.degToRad(33);
 sun.position.set(Math.sin(sunAz) * Math.cos(sunEl), Math.sin(sunEl), -Math.cos(sunAz) * Math.cos(sunEl)).multiplyScalar(10000);
 scene.add(sun);
+const sunDir = sun.position.clone().normalize();
+// The sun is split in two from the same direction: 55% casts the bird shadows, 45% doesn't, so shadows are lighter
+// (three r160 has no shadow-strength setting). Total sunlight is unchanged at 1.0.
+sun.intensity = 0.55;
+const sunFill = new THREE.DirectionalLight('#fff3e3', 0.45);
+sunFill.position.copy(sunDir);
+scene.add(sunFill);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 1, far: 120 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.01;
+scene.add(sun.target);
 
 // Light from the whole sky (image-based lighting, the "environment" in PBR). A sky model from the three.js Sky addon,
 // with its sun in the same place as the sun light, is baked once into an environment map. The terrain is a PBR
@@ -67,7 +85,7 @@ try {
   throw err;
 }
 scene.add(terrain.group);
-terrain.group.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = SKY_LIGHT_STRENGTH; });
+terrain.group.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = SKY_LIGHT_STRENGTH; o.receiveShadow = true; } });
 loading.hidden = true;
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
@@ -252,6 +270,9 @@ function frame() {
   clock.tick(dt);
   bird.update(dt);
   view.update(bird.mesh, bird.heading(), dt);
+  // Keep the sun's small shadow box centred on the hen. Same direction as before, so the lighting doesn't change.
+  sun.target.position.copy(bird.mesh.position);
+  sun.position.copy(bird.mesh.position).addScaledVector(sunDir, 60);
   groundDetail.group.visible = view.zoom() < 0.6;
   groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
   if (fpsBox) {

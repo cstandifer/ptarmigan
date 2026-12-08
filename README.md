@@ -245,6 +245,8 @@ AI helps develop the software and research. It does not run inside the experienc
 ### Source credits
 All sources, links, access dates and licenses: `research/sources-log.md`. Papers are cited for facts and numbers only; no text is copied. Conceptual reference: James Bridle, *Ways of Being* (2022).
 
+Bird models: Meshy AI (Pro plan) from Caitlin's own photos; rigged and animated by Claude in Blender. Files: `world/exports/bird/` (hen, cock, chick, teen), source `world/source/bird/ptarmigan_game_birds.blend`.
+
 Code library: Three.js 0.160.0 (MIT license). Treeline, snow and habitat values are still placeholders; the history markers are sourced (see `research/sources-log.md`).
 
 Terrain data: IGN (Licence Ouverte 2.0); ©swisstopo; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA, all rights reserved (the full notice and liability sentence are shown in the scene's About drawer); © OpenStreetMap contributors (ODbL). Details: `world/source/terrain/credits.json`.

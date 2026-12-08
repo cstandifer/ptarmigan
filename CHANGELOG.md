@@ -2,6 +2,11 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-12-08
+- Summer birds (branch `bird-summer`): a hen (the player), a grey cock, a chick and a teen, made in Meshy AI from Caitlin's own photos, then rigged and animated in Blender (`world/source/bird/ptarmigan_game_birds.blend`, exports in `world/exports/bird/`). Hen: 14 clips (idle, walk, peck, freeze, fly, glide, flush, lay, settle/sit/stand on nest, alarm, lead away, turn back); cock: display; chick: 8 clips; teen: 10 clips. Chicks grow from 6.5 to 11 cm, then swap to the teen model, which grows to 20 cm (teen size is a guess).
+- `web/src/bird.js`: the new birds load only with review flags (`?bird=new`, `?anim=<clip>`, `?cock=show`, `?chicks=show`); the stand-in bird stays the default. `web/src/main.js`: birds take sun from one direction with soft shadows (sun split into a shadowed part and a fill light).
+- The first traced bird is kept out of the repo: it was traced from a web photo that is not ours.
+
 ## 2026-11-29
 - Avian review of the Mont Blanc ptarmigan findings (`research/reviews/avian-2026-11-25.md`) with its checker report (`reviews/checks/avian-2026-11-25-check.md`).
 - `data/data.json` home ground now says Col de Balme. Decision: numbers with no stated method and general species descriptions stay in the notes, not in `data.json`.
