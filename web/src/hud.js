@@ -63,7 +63,7 @@ export function renderClock({ year, playing, first, last, today, future }) {
 let eventTimer = null;
 const seen = new Set();
 // History events read better as "documented" (a measured fact in the past) and "planned" (a projected event).
-const tagFor = (event) => ({ measured: 'documented', projected: 'planned' }[event.status] || event.status);
+const tagFor = (event) => ({ measured: 'documented', projected: 'planned', scenario: 'a possible future', marker: 'a marker, not evidence' }[event.status] || event.status);
 
 export function showEvent(event, onReadMore) {
   const box = el('event');

@@ -10,6 +10,7 @@ import { createGroundDetail } from './ground-detail.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
 import { renderPanel, renderClock, showEvent, clearHistory } from './hud.js';
+import { createYearLayers } from './year-layers.js';
 
 const data = await loadData(config.dataUrl);
 const meta = data.meta;
@@ -75,6 +76,10 @@ const c = terrain.credits;
 document.getElementById('credits').innerHTML =
   `${c.ign}. ${c.swisstopo}. ${c.copernicus_notice[0].toUpperCase()}${c.copernicus_notice.slice(1)}. ${c.copernicus_liability}. ` +
   `${c.openstreetmap.replace('© OpenStreetMap contributors', '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>')}.`;
+
+// Year layers: lifts, buildings, tracks, cows and people, each by year (web/src/year-layers.js, data/year-layers.json).
+const yearLayers = await createYearLayers({ url: config.yearLayersUrl, terrain });
+scene.add(yearLayers.group);
 
 const bird = createBird(config, terrain);
 scene.add(bird.mesh);
@@ -292,7 +297,10 @@ function frame() {
   updateWorld(values);
 
   // History markers: show the latest event the clock just passed.
-  const passed = eventsFor(data, future).filter((e) => e.year > lastYear && e.year <= year);
+  yearLayers.update(year, playing ? dt : 0);
+  const passed = [...eventsFor(data, future), ...yearLayers.events]
+    .sort((a, b) => a.year - b.year)
+    .filter((e) => e.year > lastYear && e.year <= year);
   if (passed.length) showEvent(passed[passed.length - 1], () => openDrawer('history-section'));
   lastYear = year;
 
