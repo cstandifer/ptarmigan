@@ -7,6 +7,7 @@ import { loadTerrain } from './terrain.js';
 import { tileTerrain } from './terrain-tiles.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
+import { createObstacles } from './obstacles.js';
 import { createGroundDetail } from './ground-detail.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
@@ -88,6 +89,16 @@ scene.add(bird.mesh);
 const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
+
+// Rocks block the bird; low ones it hops onto (web/src/obstacles.js). Add ?obstacles to see what blocks.
+const obstacles = createObstacles({ terrain, groundDetail, birdRadius: config.birdRadius });
+bird.setObstacles(obstacles);
+const obstacleView = new URLSearchParams(location.search).has('obstacles') ? new THREE.Points(
+  new THREE.BufferGeometry(),
+  new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }),
+) : null;
+let obstacleViewAt = null;
+if (obstacleView) { obstacleView.renderOrder = 10; obstacleView.frustumCulled = false; scene.add(obstacleView); }
 
 // Ground-type check view: add ?ground to the address (web/src/ground-view.js). For checking the land-cover maps.
 const groundParam = new URLSearchParams(location.search).get('ground');
@@ -211,9 +222,9 @@ slider.min = meta.first_year;
 slider.max = meta.last_year;
 slider.addEventListener('input', () => clock.setYear(Number(slider.value)));
 document.getElementById('play').addEventListener('click', () => clock.togglePlay());
-// Hidden demo key: Space pauses or plays the clock.
+// Hidden demo key: P pauses or plays the clock (was Space until Space became the jump, 2026-12-08).
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); clock.togglePlay(); }
+  if (e.code === 'KeyP' && e.target === document.body) { e.preventDefault(); clock.togglePlay(); }
 });
 
 // Read every field for a year. Repaint only when the numbers change.
@@ -258,6 +269,12 @@ function frame() {
   view.update(bird.mesh, bird.heading(), dt);
   groundDetail.group.visible = view.zoom() < 0.6;
   groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
+  if (obstacleView && (!obstacleViewAt || bird.mesh.position.distanceTo(obstacleViewAt) > 0.25)) {
+    obstacleViewAt = bird.mesh.position.clone();
+    const { pos, col } = obstacles.debugPoints(obstacleViewAt.x, obstacleViewAt.z);
+    obstacleView.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    obstacleView.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
   if (fpsBox) {
     fpsFrames++;
     const now = performance.now();

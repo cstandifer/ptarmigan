@@ -25,9 +25,10 @@ Needs an internet connection each time it loads (Three.js and its Draco decoder 
 | Down / S | Walk back |
 | Left, Right / A, D | Turn |
 | Shift | Run |
+| Space | Flutter jump: up onto rocks up to about 1.2 m (lower rocks, up to 40 cm, it hops onto by walking) |
 | Escape | Close the About drawer |
 | B or "Show habitat band" | Keep the habitat band visible close up too |
-| Space | Pause or play the clock (hidden demo key) |
+| P | Pause or play the clock (hidden demo key) |
 | Scroll, trackpad or Z | Zoom out to the whole range and back in |
 | Year controls (in the About drawer) | For demos: jump to any year. The clock keeps running from there. |
 
