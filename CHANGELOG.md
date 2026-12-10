@@ -2,6 +2,11 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-12-08
+- Summer birds (branch `bird-summer`): a hen (the player), a grey cock, a chick and a teen, made in Meshy AI from Caitlin's own photos, then rigged and animated in Blender (`world/source/bird/ptarmigan_game_birds.blend`, exports in `world/exports/bird/`). Hen: 14 clips (idle, walk, peck, freeze, fly, glide, flush, lay, settle/sit/stand on nest, alarm, lead away, turn back); cock: display; chick: 8 clips; teen: 10 clips. Chicks grow from 6.5 to 11 cm, then swap to the teen model, which grows to 20 cm (teen size is a guess).
+- `web/src/bird.js`: the new birds load only with review flags (`?bird=new`, `?anim=<clip>`, `?cock=show`, `?chicks=show`); the stand-in bird stays the default. `web/src/main.js`: birds take sun from one direction with soft shadows (sun split into a shadowed part and a fill light).
+- The first traced bird is kept out of the repo: it was traced from a web photo that is not ours.
+
 ## 2026-12-05
 - Snow: near the pass, patches at or above 2,300 m stay snow up close (no grey gravel, grass or stones on them) and lower ones are painted out; farther out, patches below 2,700 m are painted out and pale grey ground on gentler slopes is darkened so it no longer reads as snow. Pale grey blotches on meadow below 2,300 m are painted with the grass around them. The paint now comes only from darker ground nearby, so painted-out patches no longer look like dirty snow (`research/findings/2026-12-07-fill-fix.jpg`). Mountain faces are unchanged. New `world/source/terrain/snow_patches.py` and four pictures in `world/exports/terrain_heights/`. Before/after: `research/findings/2026-12-05-snow-before-after-v2.jpg` (the first try, with toned mountains, is `...-before-after.jpg`).
 

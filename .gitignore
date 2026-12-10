@@ -30,3 +30,18 @@ course/
 # Reference photos: many are not ours to share. Credits are in reference/photos.md
 reference/photos/
 world/source/trees/sketchfab/
+
+# Bird: first traced bird came from a web photo that is not ours (private reference only)
+world/source/bird/ptarmigan_blockin.blend
+world/source/bird/posbake.npy
+world/source/bird/ptarmigan_traced_raw.ply
+world/exports/bird/ptarmigan_female.glb
+world/exports/bird/ptarmigan_grey.glb
+world/exports/bird/ptarmigan_female_albedo.png
+world/exports/bird/ptarmigan_male_albedo.png
+# Bird: review renders, intermediate bakes and unused texture tries
+world/source/bird/renders/
+world/source/bird/meshy/meshy_posbake.npy
+world/source/bird/meshy/meshy_hen_albedo.png
+world/source/bird/meshy/meshy_hen_albedo_v4.png
+world/source/bird/meshy/meshy_cock_albedo_v2.png
