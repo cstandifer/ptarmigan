@@ -49,12 +49,23 @@ const MIX = {
 
 export async function loadGroundTypes(heightsUrl, heightAt) {
   const legend = await (await fetch(`${heightsUrl}/ground_near_1m.json`)).json();
-  const [{ bytes: map, size: n }, below] = await Promise.all([
+  const [{ bytes: map, size: n }, below, snow] = await Promise.all([
     loadMaskBytes(`${heightsUrl}/${legend.file}`),
     // How far below solid rock or steep ground each spot is, in metres (2 m cells; 255 = not below any).
     // Built by world/source/terrain/below_rock.py.
     loadMaskBytes(`${heightsUrl}/below_rock_near_2m.png`),
+    // Snow patches kept as snow (red channel, 1 m cells, same grid as the map). Built by
+    // world/source/terrain/snow_patches.py (Caitlin, 2026-12-05). No grass, stones or rock ground on them.
+    loadMaskBytes(`${heightsUrl}/snow_near_1m.png?v=2026-12-07a`).catch((e) => {
+      console.warn('No snow mask:', e.message);
+      return { bytes: new Uint8Array(1), size: 0 };
+    }),
   ]);
+  const snowAt = (x, z) => {
+    const col = Math.floor(x - NEAR_BOX.minX), row = Math.floor(z - NEAR_BOX.minZ);
+    if (col < 0 || row < 0 || col >= snow.size || row >= snow.size) return 0;
+    return snow.bytes[row * snow.size + col] / 255;
+  };
   function belowRock(x, z) {
     const col = Math.floor((x - NEAR_BOX.minX) / BELOW_ROCK_CELL_M), row = Math.floor((z - NEAR_BOX.minZ) / BELOW_ROCK_CELL_M);
     if (col < 0 || row < 0 || col >= below.size || row >= below.size) return 255;
@@ -71,7 +82,8 @@ export async function loadGroundTypes(heightsUrl, heightAt) {
   const OFFSETS = [[0, 0], [1.6, 0.4], [-0.5, 1.6], [-1.5, -0.6], [0.4, -1.6]];
   const memo = new Map();
 
-  // [scree, rock, shrub, meadow] at a whole-metre point, each 0 to 1, adding up to 1. Remembered once worked out.
+  // [scree, rock, shrub, meadow] at a whole-metre point, each 0 to 1, adding up to 1 (less on kept snow). Remembered
+  // once worked out.
   function atPoint(ix, iz) {
     const key = ix * 100003 + iz;
     let w = memo.get(key);
@@ -93,6 +105,9 @@ export async function loadGroundTypes(heightsUrl, heightAt) {
       const m = MIX[valueAt(x + ox, z + oz)] ?? MIX[0];
       for (let k = 0; k < 4; k++) w[k] += m[k] / OFFSETS.length;
     }
+    // On kept snow every kind of ground fades out (the weights then add up to less than 1; the rest is snow).
+    const sn = snowAt(ix, iz);
+    if (sn > 0) for (let k = 0; k < 4; k++) w[k] *= 1 - sn;
     if (memo.size > 600000) memo.clear();
     memo.set(key, w);
     return w;
