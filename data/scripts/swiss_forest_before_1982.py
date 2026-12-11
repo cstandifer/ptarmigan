@@ -5,7 +5,7 @@ French forest changed at each elevation and on each slope direction, and run tha
 Then add every spot the 1879 map clearly shows as forest. Labelled derived by us."
 
 No published forest outline exists for the Swiss side before the 1982 Arealstatistik survey. This is our assumption,
-never a record. Status placeholder, the same word as the scrub assumptions in the past (scrub_timeline).
+never a record. Status assumption, the same word as the scrub assumptions in the past (scrub_timeline).
 
 Steps (core_10m grid, 10 m cells; heights from world/source/dem-raw/build/core_10m.bin, the DEM the manifest stats use)
  1. French change. On the French side, inside both maps' coverage: the IGN 1863 Etat-major forest (S236, S273) and the
@@ -460,7 +460,7 @@ def write_manifest(manifest, swiss_stats):
         "made_by": "data/scripts/swiss_forest_before_1982.py",
         "files": f"{MASK_STEM}_<grid>.png: 255 = forest, Swiss side only. Coverage: side_ch_<grid>.png",
         "siegfried_files": f"{SIEGFRIED_STEM}_<grid>.png (world/source/terrain/siegfried_forest.py)",
-        "status": "placeholder",
+        "status": "assumption",
         "sources": SOURCES,
         "method": method,
         "credit": "Siegfried map, ©swisstopo",
@@ -484,7 +484,7 @@ def write_manifest(manifest, swiss_stats):
     for entry in manifest["years"]:
         if entry["year"] == DERIVED_YEAR and entry["sides"].get("ch", {}).get("files") is None:
             entry["sides"]["ch"]["reason"] = ("No forest outline for the Swiss side in the 1860s. The scene uses a "
-                                              f"forest map {WORDS} (block forest_derived_ch), labelled placeholder.")
+                                              f"forest map {WORDS} (block forest_derived_ch), labelled an assumption.")
     with open(MANIFEST_PATH, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=1, ensure_ascii=False)
 
@@ -499,7 +499,7 @@ def write_data(manifest, swiss_stats, removed_ha, added_ha, expected_lost_ha):
             "ch": {
                 "derived_map": {
                     "year": DERIVED_YEAR,
-                    "status": "placeholder",
+                    "status": "assumption",
                     "words": WORDS,
                     "mask": MASK_STEM,
                     "coverage": "side_ch",
@@ -527,8 +527,8 @@ def write_data(manifest, swiss_stats, removed_ha, added_ha, expected_lost_ha):
                                    f"spilling 40 to 80 m past the map's symbols, not real loss",
                     "lost_forest_caveat": SPILL_CAVEAT,
                     "caveats": CAVEATS,
-                    "note": "Between this map and 1982 each tree that differs grows or shrinks steadily (placeholder "
-                            "transition); before 1863 this map is held back. S265: Swiss forest grew from 1880 to "
+                    "note": "Between this map and 1982 each tree that differs grows or shrinks steadily (an assumed "
+                            "steady change); before 1863 this map is held back. S265: Swiss forest grew from 1880 to "
                             "2000, mainly on former pasture, and Siegfried mountain sheets are hard to read; mapping "
                             "rules can fake change. The French valley's history is not the Trient's.",
                     "area_ha": {k: swiss_stats[k]["area_ha_core_box"] for k in stat_keys},

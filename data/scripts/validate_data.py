@@ -1,6 +1,6 @@
 """Check data/data.json against the format in data/README.md. Exits with an error listing every problem.
 
-Checks: statuses are known, every value that is not missing names a source or is a placeholder, missing values
+Checks: statuses are known, every value that is not missing names a source or is an assumption, missing values
 are null, years after today hold one value per future, the vegetation_layers list is well formed, the tree height
 bands are in order, the forest limit, climbing-trees and scrub blocks (timberline_projections, treeline_climb_scenario,
 scrub_timeline, forest_timeline) name their status, sources and mask files, with every source ID present in
@@ -14,9 +14,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 VEG = os.path.join(ROOT, "world/exports/vegetation")
 GRIDS = ("core_10m", "near_1m")
-STATUSES = {"reconstructed", "measured", "measured-interpolated", "projected", "scenario", "placeholder", "missing"}
-NUMBER_FIELDS = ("treeline_m", "snowline_m", "habitat_share", "habitat_band_low_m", "habitat_band_high_m")
-TRAIL_STATES = {"single", "widened", "braided", "restored"}
+STATUSES = {"reconstructed", "measured", "measured-interpolated", "projected", "scenario", "assumption", "missing"}
+NUMBER_FIELDS = ("forest_top_ch_m", "forest_top_fr_m", "habitat_share", "habitat_band_low_m", "habitat_band_high_m")
 
 errors = []
 
@@ -41,7 +40,7 @@ def check_value(where, v, allowed=None):
         errors.append(f"{where}: unknown status {v['status']!r}")
     if v["status"] == "missing" and v.get("value") is not None:
         errors.append(f"{where}: missing but has a value")
-    if v["status"] not in ("missing", "placeholder") and not v["sources"]:
+    if v["status"] not in ("missing", "assumption") and not v["sources"]:
         errors.append(f"{where}: {v['status']} with no source")
     if allowed and v.get("value") is not None and v["value"] not in allowed:
         errors.append(f"{where}: value {v['value']!r} not one of {sorted(allowed)}")
@@ -96,11 +95,11 @@ def check_years(data, meta, futures):
         if not isinstance(year, int) or not meta.get("first_year", 0) <= year <= meta.get("last_year", 9999):
             errors.append(f"year {year}: outside the timeline")
             continue
-        for field in NUMBER_FIELDS + ("trail_condition",):
+        for field in NUMBER_FIELDS:
             if field not in entry:
                 errors.append(f"{year}: field {field} missing")
                 continue
-            allowed = TRAIL_STATES if field == "trail_condition" else None
+            allowed = None
             if year > today:
                 if set(entry[field]) != futures:
                     errors.append(f"{year} {field}: needs one value per future {sorted(futures)}")
@@ -142,7 +141,7 @@ def check_tree_heights(heights):
     # Tree heights by ground band (read by web/src/tree-heights.js): bands in order, touching, the first open below
     # and the last open above, with p25 <= median <= p75.
     status = heights.get("status")
-    if status not in STATUSES or (status not in ("missing", "placeholder") and not heights.get("sources")):
+    if status not in STATUSES or (status not in ("missing", "assumption") and not heights.get("sources")):
         errors.append("tree_heights_m: needs a known status and sources")
     bands = heights.get("bands") or []
     if len(bands) < 2:
@@ -247,11 +246,11 @@ def check_scrub(scrub, meta):
         for segment_key in ("before", "after"):
             segment = side.get(segment_key) or {}
             segment_where = f"{where} {side_key} {segment_key}"
-            if segment.get("status") not in ("placeholder", "scenario"):
-                errors.append(f"{segment_where}: status must be placeholder or scenario (an assumption, never a record)")
+            if segment.get("status") not in ("assumption", "scenario"):
+                errors.append(f"{segment_where}: status must be assumption or scenario (an assumption, never a record)")
             if segment_key == "after":
-                if segment.get("status_until_today") not in ("placeholder", "scenario", None):
-                    errors.append(f"{segment_where}: status_until_today must be placeholder or scenario")
+                if segment.get("status_until_today") not in ("assumption", "scenario", None):
+                    errors.append(f"{segment_where}: status_until_today must be assumption or scenario")
                 if not segment.get("pace_words"):
                     errors.append(f"{segment_where}: needs pace_words (shown to the visitor)")
             if not segment.get("rule") or not segment.get("derived_from"):
@@ -281,22 +280,22 @@ def check_scrub(scrub, meta):
     check_sources(f"{where} caps never_on", caps.get("never_on_sources"))
     if (caps.get("alder_dense_max_m") or {}).get("value", 0) > (caps.get("any_scrub_max_m") or {}).get("value", 0):
         errors.append(f"{where} caps: dense alder limit above the any-scrub limit")
-    if (scrub.get("placement") or {}).get("status") != "placeholder":
-        errors.append(f"{where} placement: the cell ranking is a guess, status placeholder")
+    if (scrub.get("placement") or {}).get("status") != "assumption":
+        errors.append(f"{where} placement: the cell ranking is a guess, status assumption")
 
 
 def check_forest_timeline(timeline, meta):
     # Forest maps derived by us for years no map covers (read by web/src/vegetation-layers.js as an extra driving
     # map, and by hud.js and index.html for the words; written by data/scripts/swiss_forest_before_1982.py).
-    # Never a record: status placeholder or scenario.
+    # Never a record: status assumption or scenario.
     for side_key, side in (timeline.get("sides") or {}).items():
         derived_map = (side or {}).get("derived_map")
         where = f"forest_timeline {side_key} derived_map"
         if side_key not in ("fr", "ch") or not derived_map:
             errors.append(f"forest_timeline: side {side_key!r} needs a derived_map")
             continue
-        if derived_map.get("status") not in ("placeholder", "scenario"):
-            errors.append(f"{where}: status must be placeholder or scenario (derived by us, never a record)")
+        if derived_map.get("status") not in ("assumption", "scenario"):
+            errors.append(f"{where}: status must be assumption or scenario (derived by us, never a record)")
         year = derived_map.get("year")
         if not isinstance(year, int) or not meta.get("first_year", 0) <= year <= meta.get("last_year", 0):
             errors.append(f"{where}: needs a year inside the timeline")

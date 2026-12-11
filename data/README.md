@@ -9,14 +9,13 @@
   "meta": {
     "site": "Aiguilles Rouges slope near Lac Blanc",
     "updated": "2026-11-23",
-    "elevation_offset_m": null,
     "notes": ""
   },
   "years": [
     {
       "year": 2003,
-      "treeline_m":       { "value": null, "status": "missing", "sources": [] },
-      "snowline_m":       { "value": null, "status": "missing", "sources": [] },
+      "forest_top_ch_m":  { "value": null, "status": "missing", "sources": [] },
+      "forest_top_fr_m":  { "value": null, "status": "missing", "sources": [] },
       "habitat_share":    { "value": null, "status": "missing", "sources": [] },
       "habitat_band_low_m":  { "value": null, "status": "missing", "sources": [] },
       "habitat_band_high_m": { "value": null, "status": "missing", "sources": [] },
@@ -47,7 +46,7 @@
 | `measured-interpolated` | Between two measured years, method in `methods.md` | Plain, with a note |
 | `projected` | From a model or forecast, study and emissions pathway named | Clearly marked as a forecast |
 | `scenario` | A hopeful land-use future built from real precedents, not a forecast | Shown as "a possible future" |
-| `placeholder` | Stand-in while building | Clearly marked as a placeholder |
+| `assumption` | Our estimate where no record exists, built from named data; its basis is in its note (replaced the spike word `placeholder`, 2026-12-11) | Tagged "assumption" |
 | `missing` | Not found yet | Not shown, or shown as unknown |
 
 ## Rules
@@ -56,11 +55,12 @@
 - Years run 1850 to 2100. Each year a layer has no record is marked `missing`.
 - Years after today hold two values per field, one per future: "action" (strong climate action) and "usual" (business as usual), each with its emissions pathway named. Shape set 2026-11-23: see "Shape for the two futures" in `methods.md`. Futures and pathways are named in `meta.futures`.
 - `habitat_band_low_m` and `habitat_band_high_m` are the lowest and highest elevation the ptarmigan uses on this slope that year. The avian expert vets them.
-- `meta` also holds `today_year`, `first_year`, `last_year` and, for the stand-in slope, `slope_top_m`.
+- `meta` also holds `today_year`, `first_year` and `last_year`.
+- `forest_top_ch_m` and `forest_top_fr_m` are the highest mapped forest near the col per side (99th percentile of forest-ground elevation in the core box). Not a treeline. See `methods.md`.
 - Adding a field: update this file first, then tell the engine developer.
 
 ## Human-impact fields (added 2026-11-23)
-- `trail_condition` per year: `single`, `widened`, `braided` or `restored`. A state, not a number: it steps, never blends. `placeholder` until measured; `restored` is `scenario`.
+- `trail_condition` was dropped 2026-12-11: real dated paths are year layers.
 - `events`: top-level list of `{ "year", "label", "sources", "status", "path" }`. `path` is `both`, `action` or `usual`. See `methods.md`.
 
 ## Vegetation layers (added 2026-12-02)
@@ -116,7 +116,7 @@ Each cell value is the tallest lidar return in that cell, so it stands for the t
 | `rate_study`, `rate_sources`, `range_studies` | The words the scene shows for where the pace and its range come from, and the pace's source (S16; range S296 and S51) |
 | `french_side_caveat` | `words`, `sources` (S200), `note`: the French northern Alps forest line stopped rising after 1994 and fell 69 m on average across Haute-Savoie from 1994 to 2007 (a regional average, not Balme; the study says tourism "may be" the cause), so the French climb is even more a possible future. Shown in the About drawer |
 | `gap_check` | Per future and side: median height gap from the highest quarter of the start forest edge (`start_from`) to the limit, and the share of that edge that reaches the limit by 2100 at the main rate |
-| `note` | Past rates mix pastures being left and warming; the rate measures scattered trees, not mapped forest; where each new tree stands is a placeholder |
+| `note` | Past rates mix pastures being left and warming; the rate measures scattered trees, not mapped forest; where each new tree stands is an assumption |
 
 The engine adds new, smaller trees above the start forest; the mapped forest itself stays as mapped. `validate_data.py` checks the status, sources (against `research/sources-log.md`), rate order, rise = rate x years, a cap per future and side with its period, first year, pathway and model, `start_from` per side, the study words and the French caveat with its sources, `range_is`, each faster published pace (above the high rate, with words and known sources) and `faster_not_used_because`, and that every mask file exists.
 
@@ -126,11 +126,11 @@ The engine adds new, smaller trees above the start forest; the mapped forest its
 | Field | Meaning |
 |---|---|
 | `rates_ha_per_year` | Swiss scrub growth per box (`core`, `near`): `low`, `mean`, `high`, with `mean_period`, `low_period`, `high_period`; status `measured` (our computation on S274, S275) |
-| `sides.<side>.before` | Before the side's first scrub map (`first_map_year`). `status` (`placeholder`), `grow_from_year` (growth starts; flat before), `floor_share_of_first_map` per box, `rule` and `derived_from` (words shown to the visitor), `sources`, `mask` (file `world/exports/vegetation/<mask>_<grid>.png`), `note`. Swiss side also: `grow_from_basis` (`short` for the HUD line, `words` and `sources` for the About drawer: why that start year, borrowed from the French valley) and `floor_basis` (`words`, `sources`: why the flat floor). French side also: `hud_words`, the short HUD wording |
-| `sides.<side>.after` | After the side's last scrub map (`last_map_year`). `status` (`scenario`, after today), `status_until_today` (`placeholder`), `rate_ha_per_year` per box, `rule`, `derived_from`, `pace_words` (the HUD's name for the pace), `sources`, `mask`, `note`. French side also: `caveat` (`words`, `sources`: the ski area and the regional forest line fall, S200) |
+| `sides.<side>.before` | Before the side's first scrub map (`first_map_year`). `status` (`assumption`), `grow_from_year` (growth starts; flat before), `floor_share_of_first_map` per box, `rule` and `derived_from` (words shown to the visitor), `sources`, `mask` (file `world/exports/vegetation/<mask>_<grid>.png`), `note`. Swiss side also: `grow_from_basis` (`short` for the HUD line, `words` and `sources` for the About drawer: why that start year, borrowed from the French valley) and `floor_basis` (`words`, `sources`: why the flat floor). French side also: `hud_words`, the short HUD wording |
+| `sides.<side>.after` | After the side's last scrub map (`last_map_year`). `status` (`scenario`, after today), `status_until_today` (`assumption`), `rate_ha_per_year` per box, `rule`, `derived_from`, `pace_words` (the HUD's name for the pace), `sources`, `mask`, `note`. French side also: `caveat` (`words`, `sources`: the ski area and the regional forest line fall, S200) |
 | `same_pace_basis` | `words`, `sources` (S308): why both futures grow scrub at the same pace |
 | `caps` | `alder_dense_max_m`, `any_scrub_max_m`, `front_max_m_per_decade`: each a `value`, `sources` and `basis` (general Alpine values, not measured at Balme); `never_on` and its sources |
-| `placement` | The ranking settings (`gully_radius_m`, `density_radius_m`, `gully_bonus_m`, `reach_m`) and orders in words. Status `placeholder`: our guess |
+| `placement` | The ranking settings (`gully_radius_m`, `density_radius_m`, `gully_bonus_m`, `reach_m`) and orders in words. Status `assumption`: our guess |
 | `ran_out_of_open_ground` | Where the caps leave too little ground for the rate, and the year growth stops there |
 | `area_ha` | Scrub shown per side, `core` and `near`, in a few years. Every year: `research/findings/2026-12-07-scrub-timeline-stats.json` |
 
@@ -142,7 +142,7 @@ Raster values: year - 1850 when a cell's scrub is full grown (0 = there from 185
 | Field | Meaning |
 |---|---|
 | `sides.<side>.derived_map.year` | The year the map stands for (1863). The engine uses it when that year is in `config.js` `drivingYears` and `vegetation_layers` has no real map for it |
-| `status` | `placeholder` or `scenario` (never a record) |
+| `status` | `assumption` or `scenario` (never a record) |
 | `words` | Shown to the visitor after "1863 forest": "derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows" |
 | `mask`, `coverage` | Files `world/exports/vegetation/<mask>_<grid>.png` and `<coverage>_<grid>.png` |
 | `rule`, `derived_from`, `linear_scaling`, `lost_forest`, `note` | Words for the About drawer and the record |

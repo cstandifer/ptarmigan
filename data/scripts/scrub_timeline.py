@@ -12,10 +12,10 @@ The rules, per box (core box 8 x 8 km, near box 2.5 km around the pass):
     1960 to 1982   linear from the floor to the 1982 map (cows leave; 1960 is our assumption)
     1982 to 2016   the maps
     after 2016     A2016 + r x (y - 2016)
-  Swiss side:  the curve itself.                                  Status: placeholder; scenario after today.
+  Swiss side:  the curve itself.                                  Status: assumption; scenario after today.
   French side: the 2023 French map scaled by the Swiss curve, FR(y) = FR2023 x A(y) / A(2023), where
                A(2023) = A2016 + 7r ("derived from the Swiss series"). After 2023 it grows by r / A(2023) of the
-               French 2023 area each year.                         Status: placeholder; scenario after today.
+               French 2023 area each year.                         Status: assumption; scenario after today.
 
 Which cells (deterministic, documented):
   Before the first map (shrinking backwards): the cells of the first map, ranked by a keep score, the sum of three
@@ -422,7 +422,7 @@ manifest["scrub_timeline"] = {
              "grown (0 = there from 1850), 255 = none. before: cells of the side's first scrub map only. after: "
              "cells not in the side's last scrub map only. core_10m is 255 inside the near box: read near_1m there.",
     "map_years": MAP_YEARS,
-    "status": "placeholder before today, scenario after today (data.json scrub_timeline)",
+    "status": "assumption before today, scenario after today (data.json scrub_timeline)",
 }
 with open(os.path.join(VEG_DIR, "manifest.json"), "w", encoding="utf-8") as fh:
     json.dump(manifest, fh, indent=1, ensure_ascii=False)
@@ -441,7 +441,7 @@ def round2(v):
 segments = {
     "ch": {
         "before": {
-            "status": "placeholder",
+            "status": "assumption",
             "first_map_year": first_ch,
             "grow_from_year": GRAZING_END_YEAR,
             "floor_share_of_first_map": {b: round2(FLOOR[b] / swiss_maps[first_ch][b]) for b in FLOOR},
@@ -468,7 +468,7 @@ segments = {
         },
         "after": {
             "status": "scenario",
-            "status_until_today": "placeholder",
+            "status_until_today": "assumption",
             "last_map_year": last_ch,
             "rate_ha_per_year": {b: round2(RATES[b]["mean"]) for b in RATES},
             "rule": f"Grows from the {last_ch} map at the {first_ch} to {last_ch} mean Balme rate, the same in both futures",
@@ -479,12 +479,12 @@ segments = {
             "note": "Same rate in both futures: the one study we found with rates per pathway (one 61 ha Swiss "
                     "pasture, RCP4.5 against RCP8.5) finds no faster woody encroachment under RCP8.5, and finds grazing "
                     "the strongest lever (S308). A 'same pace as before' scenario, mixing grazing and warming, not a "
-                    "climate projection. Years after the map up to today are not mapped (placeholder).",
+                    "climate projection. Years after the map up to today are not mapped (assumption).",
         },
     },
     "fr": {
         "before": {
-            "status": "placeholder",
+            "status": "assumption",
             "first_map_year": FR_MAP_YEAR,
             "grow_from_year": GRAZING_END_YEAR,
             "floor_share_of_first_map": {b: round2(french_curve(b, FIRST_YEAR) / FR_2023[b]) for b in FR_2023},
@@ -499,7 +499,7 @@ segments = {
         },
         "after": {
             "status": "scenario",
-            "status_until_today": "placeholder",
+            "status_until_today": "assumption",
             "last_map_year": FR_MAP_YEAR,
             "rate_ha_per_year": {b: round2(FR_2023[b] * RATES[b]["mean"] / swiss_curve(b, FR_MAP_YEAR)) for b in FR_2023},
             "rule": f"Grows from the {FR_MAP_YEAR} map at the Swiss rate as a share of the area (Swiss mean rate / Swiss "
@@ -558,7 +558,7 @@ data["scrub_timeline"] = {
         "never_on_sources": ["S182", "S183"],
     },
     "placement": {
-        "status": "placeholder",
+        "status": "assumption",
         "what": "How cells are ranked: our guess, not data",
         "gully_radius_m": GULLY_RADIUS_M,
         "density_radius_m": DENSITY_RADIUS_M,

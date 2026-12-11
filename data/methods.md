@@ -1,57 +1,59 @@
 # Methods
 
-## Spike mode (2026-11-23)
+## Year values (spike 2026-11-23; real values 2026-12-11)
 
-Every number in `data.json` right now is a spike stand-in. None of it is real data.
+The spike stand-ins (round hundreds on a stand-in slope, all `placeholder`) were replaced on 2026-12-11 (Caitlin's yes, thread "Replace placeholder text with real numbers"; values checked by the forest-ecologist, avian-expert, environmental-scientist and historian agents). Each value's note in `data.json` gives its basis.
 
-| Field | What it holds | Status | Why these numbers |
-|---|---|---|---|
-| `treeline_m` | Height of the treeline | `placeholder` | Round hundreds, chosen so the change is easy to see on the stand-in slope |
-| `snowline_m` | Height of the snowline | `placeholder` | Same |
-| `habitat_band_low_m` | Lowest height the bird uses | `placeholder` | Sits 100 m above the stand-in treeline |
-| `habitat_band_high_m` | Highest height the bird uses | `placeholder` | Top of the stand-in slope |
+| Field | What it holds | Values | Status | Basis |
+|---|---|---|---|---|
+| `forest_top_ch_m` | Highest mapped forest near the col, Swiss side: 99th percentile of forest-ground elevation in the core box (10 m cells). Not a treeline | 1850 1,995; 1950 2,135; 2003 2,210; 2026 2,223; futures held at 2,223 | `reconstructed` (Siegfried 1879 for 1850), `assumption` (straight lines between maps), `measured` (swissTLM3D 2023), `scenario` after today | S230, S231, S274, S275, S182; S265 warns the 1879 to 1982 rise may partly be mapping rules |
+| `forest_top_fr_m` | Same, French side | 1850 1,989; 1950 1,980; 2003 1,975; 2026 1,974; futures held at 1,974 | `reconstructed` (Etat-major 1863), `assumption`, `measured` (OCS GE 2023), `scenario` | S236, S273, S183. The top did not clearly rise; the change is inside the 1863 map error |
+| `habitat_band_low_m` / `habitat_band_high_m` | Where most rock ptarmigan live, northern French Alps | 1,900 / 2,600 m in every year | `assumption` before 2003 and in 2026, `measured` 2003, `scenario` after today | S74 (from ONCFS 2001 to 2012); nests 2,050 to 2,450 m (S75 p.22); mean breeding altitude stable 1999 to 2011 (S75 p.57). No source gives a past or future band height |
 | `habitat_share` | Share of habitat left | `missing` | Left empty on purpose so the scene does not imply a real loss figure |
-| `meta.elevation_offset_m` | What height 0 on the stand-in slope means in meters | `placeholder` | Matches the stand-in slope (1800 m to 3200 m) |
+
+After today the forest rows hold today's mapped top; the young trees that may climb above it (about 25 m by 2050, 75 m by 2100, range 27 to 115 m, both futures) are the separate `treeline_climb_scenario`. The scene no longer tells the bird it is "below the treeline": a top-1% height is not a line, and the pass (2,191 m) is open grass.
+
+Dropped 2026-12-11: `snowline_m` (nothing draws snow from it; the regional glacier line is 700 to 1,700 m above the pass and would read as snow at the col: environmental-scientist review), `trail_condition` (the words contradicted the IGN aerials; real dated paths are year layers: historian review), and the stand-in slope's `meta.elevation_offset_m` and `slope_top_m` (unused).
 
 ### Shape for the two futures
 Years up to `meta.today_year` hold one value per field:
 
 ```json
-"treeline_m": { "value": 2100, "status": "placeholder", "sources": [] }
+"forest_top_fr_m": { "value": 1974, "status": "measured", "sources": ["S183"], "note": "..." }
 ```
 
 Years after today hold one value per future, keyed by the names in `meta.futures`:
 
 ```json
-"treeline_m": {
-  "action": { "value": 2100, "status": "placeholder", "sources": [] },
-  "usual":  { "value": 2200, "status": "placeholder", "sources": [] }
+"forest_top_fr_m": {
+  "action": { "value": 1974, "status": "scenario", "sources": ["S183", "S16"], "note": "..." },
+  "usual":  { "value": 1974, "status": "scenario", "sources": ["S183", "S16"], "note": "..." }
 }
 ```
 
-`meta.futures` names each future and its emissions pathway. The pathways are not sourced yet.
+`meta.futures` names each future and its emissions pathway: RCP2.6 and RCP8.5, the pathways of the FOEN forest-limit projection the scene uses (S293).
 
 ### Between listed years
-The scene blends linearly between the listed years. A blended value keeps the status of the two values around it (here, `placeholder`). When real data arrives, any blending method gets written up here before use.
+The scene blends linearly between the listed years. A blended value keeps the status of the two values around it.
 
-### Replacing the placeholders
-When vetted facts arrive, replace each placeholder and list what changed in a table below.
-
+### Replacing values
 | Date | Field and year | Old | New | Source |
 |---|---|---|---|---|
+| 2026-12-11 | `treeline_m`, all years | 2,000 to 2,400 (placeholder) | split into `forest_top_ch_m` and `forest_top_fr_m` (table above) | see table |
+| 2026-12-11 | `habitat_band_low_m` / `_high_m`, all years | 2,100 to 2,500 / 3,200 (placeholder) | 1,900 / 2,600 | S74, S75 |
+| 2026-12-11 | `snowline_m`, `trail_condition` | placeholders | dropped | - |
 
 ## Human-impact layer (added 2026-11-23, spike)
 
 | Field | What it holds | Status | Notes |
 |---|---|---|---|
-| `trail_condition` | Look of the trail: `single`, `widened`, `braided`, `restored` | `placeholder`, and `scenario` for `restored` on the strong-action future | Visual state only. No measured TMB trail data exists. Steps, not blended: each listed year holds until the next. |
 | `events` | Dated history markers: `year`, `label`, `sources`, `status`, `path` | `measured` for the past, `projected` for the planned 2027 booking rule | From `research/reviews/history-2026-11-23.md`. Labels are drafts for Caitlin. First UTMB (2003) left out until it has a source. |
 
 Not added yet, per the land-use handoff: `glacier_front_m`, `grazing_presence`, hiker counts, ptarmigan counts.
 
 ## Forest and scrub layers by data year (added 2026-12-02)
 
-Method A (Caitlin, 2026-12-02): only outlines and points the publishers made. We trace nothing. `treeline_m` stays a spike `placeholder`; these layers do not change it, and none of the numbers below is a treeline.
+Method A (Caitlin, 2026-12-02): only outlines and points the publishers made. We trace nothing. These layers' numbers feed `forest_top_ch_m` / `forest_top_fr_m` (2026-12-11), and none of the numbers below is a treeline.
 
 - **Made by:** `world/source/terrain/vegetation_layers.py <scratch dir>`, then `data/scripts/add_vegetation_layers.py` (copies the year list into `data.json` and runs `data/scripts/validate_data.py`).
 - **Run order** when rerunning (each later step reads what the earlier ones wrote; `<scratch>` is any working folder):
@@ -121,7 +123,7 @@ Elevations are our computation inside the publishers' maps (Caitlin's OK, 2026-1
 | Nested bands | **Our reading, not stated by BAFU in what we read:** each class is the extra ground below that period's limit, so "forest possible in period P" = class P and every earlier class. Supported by the median heights stepping up 5 < 4 < 3 < 2 < 1 in the box (`world/source/terrain/timberline_potential.py`) |
 | Made by | `world/source/terrain/timberline_potential.py` (masks `timberline_<period>_<grid>.png` and the manifest block `timberline_potential`), after `vegetation_layers.py` |
 | Into data.json | By hand: `mask` (the period key in the manifest), `period`, `first_year`, `last_year`, `side` (ch), `pathway`, `model`, `status`, `sources` (S293, S260), `note`. Pathway and model copied from the manifest. RCP2.6 for strong action, RCP8.5 for business as usual; RCP4.5 is not used |
-| How the scene uses it | A labelled line on the ground after today, on the chosen future only, fading in from today to 2070 (that timing is a placeholder, labelled). It never moves trees |
+| How the scene uses it | A labelled line on the ground after today, on the chosen future only, fading in from today to 2070 (that timing is an assumption, labelled). It never moves trees |
 | Not checked | The method document (ETH Research Collection 20.500.11850/124748) was not opened. Since 2026-12-07 `validate_data.py` checks the block (status, pathway, model, sources, mask files) |
 
 ## Tree heights by ground height (added 2026-12-03)
@@ -148,7 +150,7 @@ Caitlin (2026-12-07): trees climb on the French side too, with the limit taken "
 | Check | Fit on one half of the Swiss side, test on the other (west vs east, north vs south, both ways). Agreement with BAFU: 97 to 99% of all test cells, 93 to 97% of the cells within 150 m of the limit. Height alone (no aspect) scores 87 to 96% near the limit: aspect helps in 11 of 12 tests, by up to 9 points. Numbers: `research/findings/2026-12-07-timberline-derived-fr.json` |
 | Slope steepness | Fitted separately for gentle (under 25 degrees) and steep ground: the limit moves by 0 to 23 m, mostly under 15 m. Left out |
 | Made by | `world/source/terrain/timberline_derived_fr.py <scratch dir>`; masks `timberline_<period>_derived_fr_<grid>.png`; manifest block `timberline_derived_fr` |
-| Status | `scenario` for 2070-2099 (Caitlin, 2026-12-07; our transfer of a projection, not `projected`, because no model covers France), `placeholder` for 1981-2010 (checks only) |
+| Status | `scenario` for 2070-2099 (Caitlin, 2026-12-07; our transfer of a projection, not `projected`, because no model covers France), `assumption` for 1981-2010 (checks only) |
 | Assumes | French slopes a few km away have the same climate for a given height and aspect. BAFU also uses July rain, snow-free days and bedrock (S260); we transfer none of that. Untested across the border: the split-half check stays inside Switzerland |
 
 Limit height by slope direction (m), as fitted on the whole Swiss side:
@@ -174,7 +176,7 @@ South-facing slopes sit about 34 to 70 m higher than north-facing, depending on 
 | Cap | Action: RCP2.6 limit; usual: RCP8.5 limit. Swiss side the BAFU masks (`projected`), French side our derived masks (above) |
 | Drivers | Past rates mix pastures being left and warming (S50, S200, S16, S297). Balme still has a summer herd (S85). A "same pace as before" scenario, never credited to climate alone |
 | Start forest | The forest the scene shows in 2023, per side (Caitlin, 2026-12-07): French side IGN OCS GE 2023; Swiss side BFS Arealstatistik 2016, held to 2023. The swissTLM3D 2023 Swiss map is not drawn, so the climb does not start from it. `start_from` in `data.json` says this per side |
-| What climbs | Scattered trees above that start forest. The mapped forest stays as mapped. Where each new tree stands: placeholder |
+| What climbs | Scattered trees above that start forest. The mapped forest stays as mapped. Where each new tree stands: assumption |
 | French side caveat | In the French northern Alps the forest line stopped rising after 1994. Across Haute-Savoie, which includes Balme's French side, it fell 69 ± 12 m on average from 1994 to 2007: a regional average, not a measurement at Balme. The study says tourism pressure may be the cause (S200: "may be attributed", a hedge, not a finding). So the French climb is even more a possible future. Kept as built (Caitlin, 2026-12-07); `french_side_caveat` in `data.json`, shown in the About drawer |
 
 ### The gap check
@@ -199,17 +201,17 @@ Caitlin (2026-12-07): the land changes every year on both sides; labelled assump
 | Step | What |
 |---|---|
 | Swiss rate `r` | (A2016 minus A1982) / 34 from the Arealstatistik scrub maps (S274, S275): core 2.08, near 1.05 ha a year. Range for labels: 1982 to 1995 (0.87, 0.39) and 2007 to 2016 (3.41, 2.28). Status of the rates: `measured` (our computation on measured maps) |
-| Swiss before 1982 | Flat 1850 to 1960 at A1982 minus 22r (core 307.8 ha, 87%; near 25.7 ha, 53%), then linear to the 1982 map. 1960 is our assumption, borrowed from the French Chamonix valley, where the last farming families gave up their cows in the 1950s and 1960s (S85, S44). Swiss-side dates are missing, and Balme still has a summer herd today (S85). `grow_from_basis` in `data.json`, shown in the HUD line and the About drawer. Status `placeholder` |
-| Swiss after 2016 | A2016 + r per year, the same in both futures (S308, the one study we found with rates per pathway: one 61 ha Swiss pasture, RCP4.5 against RCP8.5, no faster scrub under the warmer one, grazing the strongest lever; `same_pace_basis` in `data.json`). Status `placeholder` up to today, `scenario` after |
-| French before 2023 | FR(y) = FR2023 x A_ch(y) / A_ch(2023), A_ch(2023) = A2016 + 7r. "Derived from the Swiss series". BD Foret v2 2008 not used against OCS GE (different methods). `placeholder` |
-| French after 2023 | Grows by r / A_ch(2023) of the French 2023 area each year (core 2.01, near 0.41 ha a year). `placeholder` to today, `scenario` after. Caveat (`caveat` in `data.json`, S200): the French side is a ski area where pistes may keep scrub down, and across Haute-Savoie (a regional average) the forest line fell after 1994, which the study says tourism pressure may cause |
+| Swiss before 1982 | Flat 1850 to 1960 at A1982 minus 22r (core 307.8 ha, 87%; near 25.7 ha, 53%), then linear to the 1982 map. 1960 is our assumption, borrowed from the French Chamonix valley, where the last farming families gave up their cows in the 1950s and 1960s (S85, S44). Swiss-side dates are missing, and Balme still has a summer herd today (S85). `grow_from_basis` in `data.json`, shown in the HUD line and the About drawer. Status `assumption` |
+| Swiss after 2016 | A2016 + r per year, the same in both futures (S308, the one study we found with rates per pathway: one 61 ha Swiss pasture, RCP4.5 against RCP8.5, no faster scrub under the warmer one, grazing the strongest lever; `same_pace_basis` in `data.json`). Status `assumption` up to today, `scenario` after |
+| French before 2023 | FR(y) = FR2023 x A_ch(y) / A_ch(2023), A_ch(2023) = A2016 + 7r. "Derived from the Swiss series". BD Foret v2 2008 not used against OCS GE (different methods). `assumption` |
+| French after 2023 | Grows by r / A_ch(2023) of the French 2023 area each year (core 2.01, near 0.41 ha a year). `assumption` to today, `scenario` after. Caveat (`caveat` in `data.json`, S200): the French side is a ski area where pistes may keep scrub down, and across Haute-Savoie (a regional average) the forest line fell after 1994, which the study says tourism pressure may cause |
 | Two grids | near_1m holds the near box and follows the near curve; core_10m holds the rest of the core box and follows the core curve minus the near curve. Core box = both |
 | Which cells go first, backwards | First-map cells ranked by the sum of three percentile ranks: low ground, scrub density within 50 m, gully or moist (below). Lowest goes first backwards (review: highest, most isolated, open grass first) |
 | Which cells grow, forwards | Open cells of the side ranked by distance from the last map's scrub (spreading only across open ground, up to 300 m) minus 20 m x the gully-or-moist score. Each year the next cells in that order, as many as the rate allows |
 | Gully or moist | Average of two percentile ranks: topographic position (height minus the mean within 30 m; low = gully) and how much the slope faces north (0 under 5 degrees). No stream or avalanche map is used |
 | Caps | Never on swissTLM3D rock, scree, boulders, ice, snowfield, water; OCS GE built, bare, water, ice (all CS1); today's human features and glaciers (`changes_*` 1 and 2); the side's last forest map. Nothing above 2,500 m (S263, S305). Upper front: a cell is reached no earlier than (its height minus the height of the scrub it spreads from) / 3.3 m a year (33 m per decade, S297). Dense green alder only to 2,300 m (S263): the engine draws other shrubs in new scrub above that |
 | Young trees | Do not stand where new scrub grows after the last map (S16, S307), in `web/src/tree-climb.js` |
-| Ranking numbers | 30 m, 50 m, 20 m, 300 m: our guesses (`placement`, status `placeholder`) |
+| Ranking numbers | 30 m, 50 m, 20 m, 300 m: our guesses (`placement`, status `assumption`) |
 | Raster values | year - 1850 when a cell is full grown (0 = there from 1850), 255 none. The engine grows each plant over 5 years up to that year (a look choice, `config.js`), never before 1960 (before) or the year after the last map (after) |
 
 Scrub shown (full-grown cells), ha. Core = 8 x 8 km box, near = 2.5 km box around the pass:
@@ -229,7 +231,7 @@ The caps bite on the Swiss side near the col: its near box has 261 ha, of which 
 The Swiss forest before 1982 is now derived (next section).
 
 ## Swiss forest before 1982, derived by us (added 2026-12-08)
-Caitlin (2026-12-08, option A): run the French forest change since 1863 backwards from the Swiss 1982 map, by elevation and slope direction, then add every spot the 1879 Siegfried map shows as forest. Labelled "derived by us". Written by `data/scripts/swiss_forest_before_1982.py`; `forest_timeline` in `data.json`, `forest_derived_ch` in the manifest, masks `world/exports/vegetation/forest_ch_derived_1863_<grid>.png`. **Our assumption on measured and reconstructed maps, never a record. Status `placeholder`** (the same word as the scrub assumptions in the past; `scenario` would read "a possible future", wrong for 1863).
+Caitlin (2026-12-08, option A): run the French forest change since 1863 backwards from the Swiss 1982 map, by elevation and slope direction, then add every spot the 1879 Siegfried map shows as forest. Labelled "derived by us". Written by `data/scripts/swiss_forest_before_1982.py`; `forest_timeline` in `data.json`, `forest_derived_ch` in the manifest, masks `world/exports/vegetation/forest_ch_derived_1863_<grid>.png`. **Our assumption on measured and reconstructed maps, never a record. Status `assumption`** (the same word as the scrub assumptions in the past; `scenario` would read "a possible future", wrong for 1863).
 
 | Step | What |
 |---|---|
@@ -242,7 +244,7 @@ Caitlin (2026-12-08, option A): run the French forest change since 1863 backward
 | Lost forest | Placed only where the Siegfried map (1878/79, S230, S231; our symbol reading, `research/findings/2026-12-07-siegfried-forest.md`) shows forest the 1982 map lacks: 37.6 ha. The French rule expects about 46.5 ha of gross loss by 1982, mostly the position error. No other lost forest is placed. Part of the 37.6 ha may be our tracing spilling 40 to 80 m past the map's symbols, not real loss (`lost_forest_caveat` in `data.json`, shown in the About drawer) |
 | Siegfried forced in | Every Swiss cell of `forest_siegfried_1879_ch_<grid>.png` is forest in the derived map. That reading under-counts open forest and the upper edge. S265: Siegfried mountain sheets mix rock, scree and forest signs, and mapping rule changes can fake change |
 | near_1m | The 1982 near-box forest (0 ha) minus removed 10 m cells, plus the Siegfried near mask (0.6 ha) |
-| In the scene | A driving map for 1863 on the Swiss forest track (`config.js`): held back to 1850, then each tree that differs grows or shrinks steadily to the 1982 map (placeholder transition) |
+| In the scene | A driving map for 1863 on the Swiss forest track (`config.js`): held back to 1850, then each tree that differs grows or shrinks steadily to the 1982 map (assumed steady change) |
 
 French change by band (all directions; ha are French forest in the box; "Swiss removed" is q):
 

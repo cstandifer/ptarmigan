@@ -2,12 +2,14 @@
 // In the About drawer: each value with its status in words, where the bird stands compared with its band,
 // and the history so far with sources.
 
+// The forest rows are the top 1% of mapped forest ground near the col, per side: not a treeline (forest-ecologist
+// review, 2026-12-11). Snowline and trail rows were dropped that day: nothing draws snow from them, and trails are
+// year layers.
 const rows = [
-  { key: 'treeline', label: 'Treeline' },
-  { key: 'snowline', label: 'Snowline' },
+  { key: 'forestTopCh', label: 'Highest forest on the map, Swiss side' },
+  { key: 'forestTopFr', label: 'Highest forest on the map, French side' },
   { key: 'bandLow', label: 'Habitat band, bottom' },
   { key: 'bandHigh', label: 'Habitat band, top' },
-  { key: 'trail', label: 'Trail' },
 ];
 
 const el = (id) => document.getElementById(id);
@@ -35,15 +37,14 @@ export function renderPanel({ year, futureLabel, values, birdMeters }) {
 
   // The bird's height is read off the real terrain (measured, except where today's tracks were removed and the
   // ground refilled, which is an estimate). The tag shows the band's status, since the band is the uncertain part.
-  el('bird-status').innerHTML = `${birdLine(birdMeters, values)} <span class="status">${values.bandLow.status}</span>`;
+  el('bird-status').innerHTML = `${birdLine(birdMeters, values)} <span class="status">${statusWords(values.bandLow.status)}</span>`;
 }
 
-function birdLine(m, { treeline, bandLow, bandHigh }) {
+function birdLine(m, { bandLow, bandHigh }) {
   const here = `${meters(m)}.`;
   if (bandLow.value === null) return `${here} Habitat band unknown.`;
-  // The treeline here is the placeholder height from data.json, not the drawn trees (those follow the forest maps),
-  // so this says "below the treeline" rather than "in the trees".
-  if (treeline.value !== null && m < treeline.value) return `${here} Below the treeline. Not your ground.`;
+  // No treeline test: the highest mapped forest is not a line a bird can be below, and the pass is open grass
+  // (forest-ecologist review, 2026-12-11). The drawn trees already show where forest is.
   if (m < bandLow.value) return `${here} Below your habitat band.`;
   if (m > bandHigh.value) return `${here} Above your habitat band.`;
   return `${here} Inside your habitat band.`;
@@ -137,7 +138,7 @@ function describeBefore(info, year) {
   return `assumed: growing from ${info.grow_from_year}${basis} to the ${info.first_map_year} map at the measured Balme rate; years not mapped ${status}`;
 }
 
-// After the last map, an assumption (data.json scrub_timeline.sides.<side>.after). Up to today it is a placeholder
+// After the last map, an assumption (data.json scrub_timeline.sides.<side>.after). Up to today it is an assumption
 // (the years were not mapped); after today it is a possible future.
 function describeAfter(info, year, today, later) {
   if (year <= today) {
@@ -155,19 +156,19 @@ function describeTrack(state, year, newest, today, laterUnused) {
     case 'map':
       return `${stepName(state.step)} ${tag(statusWords(state.step.status))}`;
     case 'between':
-      return `changing from the ${stepName(state.from)} ${tag(statusWords(state.from.status))} to the ${stepName(state.to)} ${tag(statusWords(state.to.status))}; years between not mapped ${tag('placeholder transition')}`;
+      return `changing from the ${stepName(state.from)} ${tag(statusWords(state.from.status))} to the ${stepName(state.to)} ${tag(statusWords(state.to.status))}; years between not mapped ${tag('assumed steady change')}`;
     case 'heldBack':
       if (state.step.derived) return `${stepName(state.step)}, held back; earlier years not mapped ${tag(statusWords(state.step.status))}`;
-      return `${state.step.year} map held back, earlier years not mapped ${tag('placeholder')}`;
+      return `${state.step.year} map held back, earlier years not mapped ${tag('assumption')}`;
     case 'before':
       return describeBefore(state.rule.info, year);
     case 'after':
       return describeAfter(state.rule.info, year, today, laterNote(laterUnused, state.step));
     case 'held': {
-      if (year >= newest + 1) return `${state.step.year} map held, future not mapped ${tag('placeholder')}`;
+      if (year >= newest + 1) return `${state.step.year} map held, future not mapped ${tag('assumption')}`;
       const note = laterNote(laterUnused, state.step);
-      if (!note) return `${state.step.year} map held, later years not mapped ${tag('placeholder')}`;
-      return `${state.step.year} map held${note} ${tag('placeholder')}`;
+      if (!note) return `${state.step.year} map held, later years not mapped ${tag('assumption')}`;
+      return `${state.step.year} map held${note} ${tag('assumption')}`;
     }
     default:
       return `no data ${tag('missing')}`;
@@ -192,7 +193,7 @@ export function renderVegetation(layers, year, today) {
 
 // The forest limit lines (timberline.js), top right, after today. shown: { entries, amount } or null.
 // For each side: what the line is and is not, how it is drawn (dashed or dotted), its status, its pathway and model.
-// Then that the lines fade in on a placeholder timing.
+// Then that the lines fade in on an assumed timing.
 const LIMIT_TEXT = {
   ch: (e) => `<strong>Projected natural forest limit ${e.period}</strong>, ${e.pathway} (FOEN model ${e.model}), Swiss side, dashed line: where climate would allow forest, with people and shrub forest left out of the model; not where trees stand ${tag(e.status)}.`,
   fr: (e) => `<strong>Forest limit ${e.period}, French side</strong>, ${e.pathway}, dotted line: derived by us from the Swiss model by elevation and slope direction; not published ${tag(e.status)}.`,
@@ -204,7 +205,7 @@ export function renderTimberline(shown) {
   if (shown) {
     const first = shown.entries[0].first_year;
     const lines = shown.entries.map((e) => LIMIT_TEXT[e.side](e)).join(' ');
-    html = `<span>${lines} Pale lines on the ground, each tagged. ${shown.amount < 1 ? `Fading in until ${first}` : `Faded in from today to ${first}`} ${tag('placeholder timing')}.</span>`;
+    html = `<span>${lines} Pale lines on the ground, each tagged. ${shown.amount < 1 ? `Fading in until ${first}` : `Faded in from today to ${first}`} ${tag('assumed timing')}.</span>`;
   }
   if (html === lastTimberline) return;
   lastTimberline = html;
@@ -275,7 +276,7 @@ export function renderForestAbout(timeline) {
 export function fillMapLegend(timeline) {
   const map = timeline?.sides?.ch?.derived_map;
   if (!map) return;
-  el('legend-forest-derived').textContent = `Forest this year with no map: on the Swiss side before ${map.swiss_map_year}, ${map.words}; a placeholder (lighter, with broken lines)`;
+  el('legend-forest-derived').textContent = `Forest this year with no map: on the Swiss side before ${map.swiss_map_year}, ${map.words}; an assumption (lighter, with broken lines)`;
 }
 
 // The About drawer's paragraph on scrub in years with no map, from data.json (scrub_timeline). Written once at load.

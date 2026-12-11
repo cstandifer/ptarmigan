@@ -233,7 +233,7 @@ data["treeline_climb_scenario"] = {
             "(S85). So this is 'the same pace as before', not a climate projection, and never credited to climate "
             "alone. The rate measures scattered trees (the treeline), not mapped forest: the start forest stays as "
             "mapped, new trees are added above it. Same rate in both futures (no source gives a rate per pathway); "
-            "only the cap differs. Where each new tree stands is a placeholder.",
+            "only the cap differs. Where each new tree stands is an assumption.",
     # Shown in the About drawer: the nearest regional record runs against a French-side climb.
     # S200 hedges the cause ("may be attributed") and the 69 m is a mean over all of Haute-Savoie (check 2026-12-08).
     "french_side_caveat": {

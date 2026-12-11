@@ -1,245 +1,290 @@
 {
   "meta": {
     "site": "Col de Balme",
-    "updated": "2026-12-08",
+    "updated": "2026-12-11",
     "today_year": 2026,
     "first_year": 1850,
     "last_year": 2100,
-    "elevation_offset_m": {
-      "value": 1800,
-      "status": "placeholder",
-      "note": "spike stand-in: height 0 on the stand-in slope is 1800 m"
-    },
-    "slope_top_m": {
-      "value": 3200,
-      "status": "placeholder",
-      "note": "spike stand-in: top of the stand-in slope"
-    },
     "futures": {
       "action": {
         "label": "Strong climate action",
-        "pathway": "RCP2.6 / SSP1-2.6 (not yet sourced)"
+        "pathway": "RCP2.6",
+        "sources": [
+          "S293"
+        ]
       },
       "usual": {
         "label": "Business as usual",
-        "pathway": "RCP8.5 / SSP5-8.5 (not yet sourced)"
+        "pathway": "RCP8.5",
+        "sources": [
+          "S293"
+        ]
       }
     },
-    "notes": "SPIKE MODE. Heights and trail states are round stand-ins so the scene can run, not real data. Events are sourced and reviewed (research/reviews/history-2026-11-23.md); their wording is a draft for Caitlin."
+    "notes": "Values come from real maps and surveys (sources-log IDs). Where none exist, each value is a labelled assumption with its basis in its note. Snowline and trail rows dropped 2026-12-11 (snow not drawn from data; trails are year layers)."
   },
   "years": [
     {
       "year": 1850,
-      "treeline_m": {
-        "value": 2000,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_ch_m": {
+        "value": 1995,
+        "status": "reconstructed",
+        "sources": [
+          "S230",
+          "S231"
+        ],
+        "note": "Siegfried map 1879 standing in for 1850 (2026-12-07 Siegfried stats). Old Swiss mountain sheets mix rock, scree and forest signs (S265): low confidence. Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
-      "snowline_m": {
-        "value": 2600,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_fr_m": {
+        "value": 1989,
+        "status": "reconstructed",
+        "sources": [
+          "S236",
+          "S273"
+        ],
+        "note": "IGN Etat-major map 1863 standing in for 1850. Map position error RMS 41 to 95 m (S273). Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
       "habitat_band_low_m": {
-        "value": 2100,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 1900,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "Same as today: no survey exists for this time (avian-expert review 2026-12-11)."
       },
       "habitat_band_high_m": {
-        "value": 3200,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 2600,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "Same as today: no survey exists for this time (avian-expert review 2026-12-11)."
       },
       "habitat_share": {
         "value": null,
         "status": "missing",
         "sources": []
       },
-      "note": "Start of the timeline",
-      "trail_condition": {
-        "value": "single",
-        "status": "placeholder",
-        "sources": [],
-        "note": "visual state, no measured TMB data"
-      }
+      "note": "Start of the timeline"
     },
     {
       "year": 1950,
-      "treeline_m": {
-        "value": 2000,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_ch_m": {
+        "value": 2135,
+        "status": "assumption",
+        "sources": [
+          "S230",
+          "S274",
+          "S275",
+          "S265"
+        ],
+        "note": "Straight line between the 1879 Siegfried map (1,995 m) and the 1982 Arealstatistik (2,199 m). The +204 m may partly be mapping rules, not trees (S265, overlap of the two maps only 0.17). Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
-      "snowline_m": {
-        "value": 2600,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_fr_m": {
+        "value": 1980,
+        "status": "assumption",
+        "sources": [
+          "S236",
+          "S183"
+        ],
+        "note": "Straight line between the 1863 (1,989 m) and 2023 (1,974 m) maps. The top did not clearly rise: the change is inside the 1863 map error. Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
       "habitat_band_low_m": {
-        "value": 2100,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 1900,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "Same as today: no survey exists for this time (avian-expert review 2026-12-11)."
       },
       "habitat_band_high_m": {
-        "value": 3200,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 2600,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "Same as today: no survey exists for this time (avian-expert review 2026-12-11)."
       },
       "habitat_share": {
         "value": null,
         "status": "missing",
         "sources": []
       },
-      "note": "",
-      "trail_condition": {
-        "value": "single",
-        "status": "placeholder",
-        "sources": [],
-        "note": "visual state, no measured TMB data"
-      }
+      "note": ""
     },
     {
       "year": 2003,
-      "treeline_m": {
-        "value": 2000,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_ch_m": {
+        "value": 2210,
+        "status": "assumption",
+        "sources": [
+          "S274",
+          "S275",
+          "S182"
+        ],
+        "note": "Straight line between the 1982 Arealstatistik (2,199 m) and swissTLM3D (2,223 m, revised 2023). Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
-      "snowline_m": {
-        "value": 2700,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_fr_m": {
+        "value": 1975,
+        "status": "assumption",
+        "sources": [
+          "S236",
+          "S183"
+        ],
+        "note": "Straight line between the 1863 (1,989 m) and 2023 (1,974 m) maps. Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
       "habitat_band_low_m": {
-        "value": 2100,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 1900,
+        "status": "measured",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "LPO Haute-Savoie 2019 (S74), from the ONCFS 2001 to 2012 study: lives mostly at 1,900 to 2,600 m, northern French Alps. Nests mostly 2,050 to 2,450 m (S75 p.22), inside this band."
       },
       "habitat_band_high_m": {
-        "value": 3200,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 2600,
+        "status": "measured",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "LPO Haute-Savoie 2019 (S74), from the ONCFS 2001 to 2012 study: lives mostly at 1,900 to 2,600 m, northern French Alps. Nests mostly 2,050 to 2,450 m (S75 p.22), inside this band."
       },
       "habitat_share": {
         "value": null,
         "status": "missing",
         "sources": []
       },
-      "note": "First UTMB",
-      "trail_condition": {
-        "value": "widened",
-        "status": "placeholder",
-        "sources": [],
-        "note": "visual state, no measured TMB data"
-      }
+      "note": "First UTMB"
     },
     {
       "year": 2026,
-      "treeline_m": {
-        "value": 2100,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_ch_m": {
+        "value": 2223,
+        "status": "measured",
+        "sources": [
+          "S182"
+        ],
+        "note": "swisstopo swissTLM3D, every polygon in the box revised 2023 (2026-12-02 forest-edges findings). Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
-      "snowline_m": {
-        "value": 2800,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+      "forest_top_fr_m": {
+        "value": 1974,
+        "status": "measured",
+        "sources": [
+          "S183"
+        ],
+        "note": "IGN OCS GE 2023 (2026-12-02 forest-edges findings). Top 1% of mapped forest ground in the core box around the col (99th percentile of elevation, 10 m cells). Not a treeline as papers define it (forest-ecologist review 2026-12-11)."
       },
       "habitat_band_low_m": {
-        "value": 2200,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 1900,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "The 2001 to 2012 surveys carried forward; mean breeding altitude stable 1999 to 2011 (S75 p.57)."
       },
       "habitat_band_high_m": {
-        "value": 3200,
-        "status": "placeholder",
-        "sources": [],
-        "note": "spike stand-in"
+        "value": 2600,
+        "status": "assumption",
+        "sources": [
+          "S74",
+          "S75"
+        ],
+        "note": "The 2001 to 2012 surveys carried forward; mean breeding altitude stable 1999 to 2011 (S75 p.57)."
       },
       "habitat_share": {
         "value": null,
         "status": "missing",
         "sources": []
       },
-      "note": "Today",
-      "trail_condition": {
-        "value": "braided",
-        "status": "placeholder",
-        "sources": [],
-        "note": "visual state, no measured TMB data"
-      }
+      "note": "Today"
     },
     {
       "year": 2050,
-      "treeline_m": {
+      "forest_top_ch_m": {
         "action": {
-          "value": 2100,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2223,
+          "status": "scenario",
+          "sources": [
+            "S182",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         },
         "usual": {
-          "value": 2200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2223,
+          "status": "scenario",
+          "sources": [
+            "S182",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         }
       },
-      "snowline_m": {
+      "forest_top_fr_m": {
         "action": {
-          "value": 2800,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1974,
+          "status": "scenario",
+          "sources": [
+            "S183",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         },
         "usual": {
-          "value": 2900,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1974,
+          "status": "scenario",
+          "sources": [
+            "S183",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         }
       },
       "habitat_band_low_m": {
         "action": {
-          "value": 2200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1900,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         },
         "usual": {
-          "value": 2300,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1900,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         }
       },
       "habitat_band_high_m": {
         "action": {
-          "value": 3200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2600,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         },
         "usual": {
-          "value": 3200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2600,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         }
       },
       "habitat_share": {
@@ -254,80 +299,88 @@
           "sources": []
         }
       },
-      "note": "",
-      "trail_condition": {
-        "action": {
-          "value": "restored",
-          "status": "scenario",
-          "sources": [
-            "S20"
-          ],
-          "note": "a possible future: trail repair, built from real precedents"
-        },
-        "usual": {
-          "value": "braided",
-          "status": "placeholder",
-          "sources": [],
-          "note": "visual state, no measured TMB data"
-        }
-      }
+      "note": ""
     },
     {
       "year": 2100,
-      "treeline_m": {
+      "forest_top_ch_m": {
         "action": {
-          "value": 2200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2223,
+          "status": "scenario",
+          "sources": [
+            "S182",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         },
         "usual": {
-          "value": 2400,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2223,
+          "status": "scenario",
+          "sources": [
+            "S182",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         }
       },
-      "snowline_m": {
+      "forest_top_fr_m": {
         "action": {
-          "value": 2900,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1974,
+          "status": "scenario",
+          "sources": [
+            "S183",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         },
         "usual": {
-          "value": 3100,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1974,
+          "status": "scenario",
+          "sources": [
+            "S183",
+            "S16"
+          ],
+          "note": "Held at today's mapped top. Young scattered trees may climb about 25 m above it by 2050 and 75 m by 2100 (range 27 to 115 m), the same in both futures: shown separately as the climbing-trees possible future (treeline_climb_scenario, S16)."
         }
       },
       "habitat_band_low_m": {
         "action": {
-          "value": 2300,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1900,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         },
         "usual": {
-          "value": 2500,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 1900,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         }
       },
       "habitat_band_high_m": {
         "action": {
-          "value": 3200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2600,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         },
         "usual": {
-          "value": 3200,
-          "status": "placeholder",
-          "sources": [],
-          "note": "spike stand-in"
+          "value": 2600,
+          "status": "scenario",
+          "sources": [
+            "S74",
+            "S75"
+          ],
+          "note": "Held at today's band: no source gives a future band height for these pathways (avian-expert review 2026-12-11). Future sources give habitat area lost, not heights."
         }
       },
       "habitat_share": {
@@ -342,23 +395,7 @@
           "sources": []
         }
       },
-      "note": "End of the timeline",
-      "trail_condition": {
-        "action": {
-          "value": "restored",
-          "status": "scenario",
-          "sources": [
-            "S20"
-          ],
-          "note": "a possible future: trail repair, built from real precedents"
-        },
-        "usual": {
-          "value": "braided",
-          "status": "placeholder",
-          "sources": [],
-          "note": "visual state, no measured TMB data"
-        }
-      }
+      "note": "End of the timeline"
     }
   ],
   "facts": [],
@@ -432,7 +469,7 @@
         "status": "missing",
         "sources": []
       },
-      "note": "No forest outline for the Swiss side in the 1860s. The scene uses a forest map derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows (block forest_derived_ch), labelled placeholder."
+      "note": "No forest outline for the Swiss side in the 1860s. The scene uses a forest map derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows (block forest_derived_ch), labelled an assumption."
     },
     {
       "year": 1863,
@@ -908,7 +945,7 @@
       }
     },
     "gap_check_note": "Highest quarter of each side's start-forest edge cells (start_from); gap to the nearest limit line cell. Full numbers in research/findings/2026-12-07-treeline-climb-stats.json",
-    "note": "Past rates mix pastures being left and warming (S50, S200, S16, S297); Balme still has a summer herd (S85). So this is 'the same pace as before', not a climate projection, and never credited to climate alone. The rate measures scattered trees (the treeline), not mapped forest: the start forest stays as mapped, new trees are added above it. Same rate in both futures (no source gives a rate per pathway); only the cap differs. Where each new tree stands is a placeholder.",
+    "note": "Past rates mix pastures being left and warming (S50, S200, S16, S297); Balme still has a summer herd (S85). So this is 'the same pace as before', not a climate projection, and never credited to climate alone. The rate measures scattered trees (the treeline), not mapped forest: the start forest stays as mapped, new trees are added above it. Same rate in both futures (no source gives a rate per pathway); only the cap differs. Where each new tree stands is an assumption.",
     "french_side_caveat": {
       "words": "In the French northern Alps the forest line stopped rising after 1994. Across Haute-Savoie, which includes Balme's French side, it fell 69 m on average from 1994 to 2007: a regional average, not a measurement at Balme. The study says pressure from tourism may be the cause",
       "sources": [
@@ -947,7 +984,7 @@
     "sides": {
       "ch": {
         "before": {
-          "status": "placeholder",
+          "status": "assumption",
           "first_map_year": 1982,
           "grow_from_year": 1960,
           "floor_share_of_first_map": {
@@ -986,7 +1023,7 @@
         },
         "after": {
           "status": "scenario",
-          "status_until_today": "placeholder",
+          "status_until_today": "assumption",
           "last_map_year": 2016,
           "rate_ha_per_year": {
             "core": 2.08,
@@ -1001,12 +1038,12 @@
           ],
           "mask": "scrub_ch_after",
           "pace_words": "the measured Balme pace (Swiss maps)",
-          "note": "Same rate in both futures: the one study we found with rates per pathway (one 61 ha Swiss pasture, RCP4.5 against RCP8.5) finds no faster woody encroachment under RCP8.5, and finds grazing the strongest lever (S308). A 'same pace as before' scenario, mixing grazing and warming, not a climate projection. Years after the map up to today are not mapped (placeholder)."
+          "note": "Same rate in both futures: the one study we found with rates per pathway (one 61 ha Swiss pasture, RCP4.5 against RCP8.5) finds no faster woody encroachment under RCP8.5, and finds grazing the strongest lever (S308). A 'same pace as before' scenario, mixing grazing and warming, not a climate projection. Years after the map up to today are not mapped (assumption)."
         }
       },
       "fr": {
         "before": {
-          "status": "placeholder",
+          "status": "assumption",
           "first_map_year": 2023,
           "grow_from_year": 1960,
           "floor_share_of_first_map": {
@@ -1028,7 +1065,7 @@
         },
         "after": {
           "status": "scenario",
-          "status_until_today": "placeholder",
+          "status_until_today": "assumption",
           "last_map_year": 2023,
           "rate_ha_per_year": {
             "core": 2.01,
@@ -1090,7 +1127,7 @@
       ]
     },
     "placement": {
-      "status": "placeholder",
+      "status": "assumption",
       "what": "How cells are ranked: our guess, not data",
       "gully_radius_m": 30,
       "density_radius_m": 50,
@@ -1210,7 +1247,7 @@
       "ch": {
         "derived_map": {
           "year": 1863,
-          "status": "placeholder",
+          "status": "assumption",
           "words": "derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows",
           "mask": "forest_ch_derived_1863",
           "coverage": "side_ch",
@@ -1266,7 +1303,7 @@
               ]
             }
           ],
-          "note": "Between this map and 1982 each tree that differs grows or shrinks steadily (placeholder transition); before 1863 this map is held back. S265: Swiss forest grew from 1880 to 2000, mainly on former pasture, and Siegfried mountain sheets are hard to read; mapping rules can fake change. The French valley's history is not the Trient's.",
+          "note": "Between this map and 1982 each tree that differs grows or shrinks steadily (assumed steady change); before 1863 this map is held back. S265: Swiss forest grew from 1880 to 2000, mainly on former pasture, and Siegfried mountain sheets are hard to read; mapping rules can fake change. The French valley's history is not the Trient's.",
           "area_ha": {
             "derived_1863": 200.8,
             "siegfried_1879": 80.7,

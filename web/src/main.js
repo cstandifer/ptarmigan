@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { config } from './config.js';
-import { loadData, valueAt, stateAt, eventsFor } from './data.js';
+import { loadData, valueAt, eventsFor } from './data.js';
 import { loadTerrain } from './terrain.js';
 import { tileTerrain } from './terrain-tiles.js';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -363,11 +363,10 @@ if (!mapPick) document.getElementById('map-open').hidden = true;
 // Read every field for a year. Repaint only when the numbers change.
 function valuesFor(year, future) {
   return {
-    treeline: valueAt(data, 'treeline_m', year, future),
-    snowline: valueAt(data, 'snowline_m', year, future),
+    forestTopCh: valueAt(data, 'forest_top_ch_m', year, future),
+    forestTopFr: valueAt(data, 'forest_top_fr_m', year, future),
     bandLow: valueAt(data, 'habitat_band_low_m', year, future),
     bandHigh: valueAt(data, 'habitat_band_high_m', year, future),
-    trail: stateAt(data, 'trail_condition', year, future),
   };
 }
 
@@ -377,7 +376,7 @@ function updateWorld(values) {
   if (key === lastPainted) return;
   lastPainted = key;
   // Drawn by year here: the habitat band. Forest and scrub are drawn as plants from the real maps (vegetation.js).
-  // The old dark green treeline tint is retired: it drew forest below a placeholder height, which disagreed with the
+  // The old dark green treeline tint is retired: it drew forest below a stand-in height, which disagreed with the
   // maps (for example on the Swiss side in 1863, where there is no map and the scene is bare). terrain.setTreeline
   // is kept, unused, in case Caitlin wants the tint back. Snow, glaciers and trails come back as year layers later.
   terrain.setBand(values.bandLow.value, values.bandHigh.value);
