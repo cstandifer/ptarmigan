@@ -14,7 +14,7 @@
   </script>
 </head>
 <body>
-  <canvas id="scene" aria-label="The real ground at Col de Balme with a stand-in ptarmigan"></canvas>
+  <canvas id="scene" aria-label="The real ground at Col de Balme with a summer rock ptarmigan hen"></canvas>
 
   <div id="loading" role="status" aria-live="polite">Loading the Col de Balme terrain (about 50 MB)...</div>
 
@@ -46,7 +46,7 @@
 
   <!-- One short line stays visible so placeholders are never mistaken for real data. -->
   <p id="notice">
-    <span>Placeholder numbers, stand-in bird.</span>
+    <span>Placeholder numbers.</span>
     <button id="about-open" type="button" aria-controls="drawer" aria-expanded="false">About this scene</button>
     <button id="band-toggle" type="button" aria-pressed="false">Show habitat band</button>
     <!-- Explore mode only (config.js play.mode); main.js hides it otherwise. -->
@@ -60,7 +60,7 @@
 
     <section>
       <h3>What is real</h3>
-      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Snow is not drawn yet. The bird is a stand-in.</p>
+      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Snow is not drawn yet. You are the summer hen, a model made from our own photos.</p>
       <p>Trees and shrubs stand where the real forest and scrub maps put them, for the years those maps were made (top right says which map, and its status). In years with no map the scene shows a labelled assumption instead: the French forest before 1863 holds the 1863 map back; scrub before the first maps and after the last ones follows the rules just below. The Swiss forest before 1982 has no map, so we derived one for 1863 (just below): held back before 1863, then changing steadily to the 1982 map. After the last forest map, that map is held and labelled a placeholder. After today, on the future you chose, young trees creep uphill above the forest edge shown today, at the pace measured in another Alpine valley (where that pace comes from is just below): a possible future, not a forecast. Part of that past climb came from people leaving the high pastures, not only from warming. The pace is the same in both futures; what differs is the forest limit the young trees never pass: on the Swiss side the FOEN projection, on the French side a limit we derived from the Swiss model by elevation and slope direction, which is not published. Where each young tree stands and how tall it grows are a look, not a survey; they keep off today's glaciers and steep cliffs everywhere, and off mapped rock, scree and water near the pass. Between two maps, each plant that differs grows or shrinks at a steady rate across the gap: the years between were not mapped, so this is a placeholder transition, not a record. Tree heights follow the Swiss forest lidar (measured, FOEN 2021) by the height of the ground: taller low down, shorter near the treeline. The French side borrows the Swiss heights. On the French side the 1863 and 2023 maps were made by different methods (how far off the 1863 map can be is in the caveats just below), so part of the growth between them may come from the mapping, not the trees; where the forest did grow, it is part people leaving the high pastures, part warming, not climate alone. How many plants, which kinds and the shrub sizes are a look, not a survey. Where today's photo was not cleared, it can still show today's shrubs in years with none.</p>
       <!-- Where the young trees' pace comes from, and the French-side caveat: filled from data.json (hud.js, renderClimbAbout). -->
       <p id="climb-about"></p>

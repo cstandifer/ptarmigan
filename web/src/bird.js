@@ -1,22 +1,22 @@
-// The stand-in ptarmigan: a few simple shapes, walked with the keyboard.
+// The player's bird: the summer hen, walked with the keyboard. A few simple shapes stand in until the model loads.
 // It follows the real ground (terrain.heightAt) and stays inside the terrain's walkable bounds.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// The Blender bird (world/source/bird/), traced from a reference photo. Grey test version for now;
-// shown only with ?bird=new so the stand-in stays the default until Caitlin approves it.
+// The summer hen (world/source/bird/), made in Meshy from Caitlin's photos. She is the main character and the
+// default bird (Caitlin, 2026-12-10: "yes summer hen is the main character"). ?bird=stand-in shows the old shapes.
 const NEW_BIRD_URL = '../world/exports/bird/ptarmigan_hen.glb'; // summer hen from her Meshy model, ~21.7k triangles (budget not set yet)
 const NEW_BIRD_LENGTH = 0.355; // metres, bill tip to tail tip as exported from Blender
 const params = new URLSearchParams(location.search);
-const useNewBird = params.get('bird') === 'new';
-// Review aid: ?bird=new&anim=peck loops one clip (names: idle walk peck freeze flush fly lay
+const useNewBird = params.get('bird') !== 'stand-in';
+// Review aid: ?anim=peck loops one clip (names: idle walk peck freeze flush fly lay
 // settle_nest sit_nest stand_nest alarm lead_away turn_back). Without it: idle when still, walk when moving.
 const reviewClip = params.get('anim');
-// Review aid: ?bird=new&cock=show puts the summer cock 1.2 m ahead of the start, looping his display.
+// Review aid: ?cock=show puts the summer cock 1.2 m ahead of the start, looping his display.
 const COCK_URL = '../world/exports/bird/ptarmigan_cock.glb';
 const showCock = params.get('cock') === 'show';
-// Review aid: ?bird=new&chicks=show lines up four chicks at growing sizes beside the start, each looping a clip
+// Review aid: ?chicks=show lines up four chicks at growing sizes beside the start, each looping a clip
 // (chick clips: idle walk run peck freeze peep flutter huddle). Chick model is about 6.5 cm tall at scale 1.
 const CHICK_URL = '../world/exports/bird/ptarmigan_chick.glb';
 const showChicks = params.get('chicks') === 'show';
