@@ -39,7 +39,7 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
 /* Top left: year, elevation, chosen future */
 #corner {
   position: fixed; top: 14px; left: 16px; display: flex; flex-direction: column;
-  color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55); pointer-events: none;
+  color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6), 0 0 14px rgba(0,0,0,0.45); pointer-events: none; /* second, wider shadow: readable over white cloud (2026-12-12) */
 }
 #year-label { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 #elevation { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
