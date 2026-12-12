@@ -121,6 +121,7 @@ scene.add(bird.mesh);
 // Close-up grass, wildflowers and lichen-crusted stones around the bird (web/src/ground-detail.js). A look, the same
 // in every year. Hidden when the camera pulls back, where it is far too small to see.
 const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
+yearLayers.setRocks(groundDetail.rocksNear); // cows walk around rocks
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
 
