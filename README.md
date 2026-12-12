@@ -161,7 +161,7 @@ Every number comes from a logged source (145 so far in `research/sources-log.md`
 | Ptarmigan | CREA projection, Swiss elevation studies, Imperio et al. 2013 | about 1984 to 2090 |
 | Futures | Dumont et al. 2025, Verfaillie et al. 2018 (emissions pathways named) | to 2100 |
 | Land use and trails | Trail restoration reports, TMB history, refuge history, reservation news, IGN aerial photos 1952 to 2023 | 1740s to 2026 |
-| Terrain and aerial photos | IGN RGE ALTI, LiDAR HD and BD ORTHO; swisstopo swissALTI3D and SWISSIMAGE; Copernicus GLO-30; OpenStreetMap outlines | photos flown 2017 to 2025 |
+| Terrain and aerial photos | IGN RGE ALTI, LiDAR HD and BD ORTHO; swisstopo swissALTI3D and SWISSIMAGE; Copernicus GLO-30; OpenStreetMap outlines; white patches edited by `snow_patches.py` (look choice) | photos flown 2017 to 2025 |
 
 Known gaps: no published treeline or habitat reconstruction for Mont Blanc before the 1950s. The CREA ptarmigan projection names no emissions pathway, so the bird's strong-action future is `missing` for now. Treeline rise is partly people leaving the pastures, not climate alone.
 
@@ -199,7 +199,7 @@ Full record: [`docs/spike.md`](docs/spike.md)
 - Repo: https://github.com/cstandifer/ptarmigan. This version is tagged `hello-world-week11` (prototype on the real Col de Balme terrain, 2026-11-30): https://github.com/cstandifer/ptarmigan/tree/hello-world-week11
 - Earlier: `hello-world-week10` (proposal and spike, 2026-11-23): https://github.com/cstandifer/ptarmigan/tree/hello-world-week10
 - Plain files, no build step: `web/index.html` plus `web/src/*.js` (one job per file). Three.js 0.160.0, pinned from jsDelivr through an import map.
-- Terrain: `world/exports/terrain.glb` (about 34 MB) and `world/exports/terrain_heights/` (height grids the bird walks on), made by the scripts in `world/source/terrain/`.
+- Terrain: `world/exports/terrain.glb` (about 34 MB) and `world/exports/terrain_heights/` (height grids the bird walks on), made by the scripts in `world/source/terrain/`. The white in the aerial photo was edited for the summer look: near the pass, snow patches at or above 2,300 m stay snow, also up close; lower white patches and pale blotches on meadow are painted with the ground around them, and pale ground on gentle slopes is darkened so it doesn't read as snow. Mountain faces are unchanged. This is a look choice, not data (`world/source/terrain/snow_patches.py`; `docs/decisions.md`, 2026-12-05).
 - Data: `data/data.json` is still in spike mode. Every value is `placeholder` with round numbers and the note "spike stand-in". `habitat_share` is left `missing` on purpose. The shape for the two futures is in `data/methods.md`.
 
 ### How to run it
@@ -245,9 +245,19 @@ AI helps develop the software and research. It does not run inside the experienc
 ### Source credits
 All sources, links, access dates and licenses: `research/sources-log.md`. Papers are cited for facts and numbers only; no text is copied. Conceptual reference: James Bridle, *Ways of Being* (2022).
 
+Bird models: Meshy AI (Pro plan) from Caitlin's own photos; rigged and animated by Claude in Blender. Files: `world/exports/bird/` (hen, cock, chick, teen), source `world/source/bird/ptarmigan_game_birds.blend`.
+
 Code library: Three.js 0.160.0 (MIT license). Treeline, snow and habitat values are still placeholders; the history markers are sourced (see `research/sources-log.md`).
 
 Terrain data: IGN (Licence Ouverte 2.0); ©swisstopo; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA, all rights reserved (the full notice and liability sentence are shown in the scene's About drawer); © OpenStreetMap contributors (ODbL). Details: `world/source/terrain/credits.json`.
+
+Forest, scrub and forest limit data: IGN, BD CARTO État-major (S236) and BD Forêt v1 and v2 (S276, S250; Licence Ouverte 2.0, S277), and OCS GE (S183, S279; licence still to confirm in the log); ©swisstopo, swissTLM3D (S182); Swiss Federal Statistical Office (BFS), Arealstatistik (S274, S275; licence still to confirm in the log); Swiss Federal Office for the Environment (FOEN/BAFU), upper timberline model (S293) and NFI vegetation height model, lidar (S294), both opendata.swiss open use with source credit.
+
+Tree models (CC BY 4.0, credit required; modified for the scene: slimmed, rescaled, some foliage pictures replaced or left out, and rendered to flat far cards; see `world/source/trees/SKETCHFAB_CREDITS.md`):
+- This work is based on "Larch tree" (https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca) by Georgeous (intice184) (https://sketchfab.com/intice184) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). S288.
+- This work is based on "Realistic HD Norway spruce (1/43)" (https://sketchfab.com/3d-models/realistic-hd-norway-spruce-143-74b108c677bc4f3ea1dbe071a4ec40de) by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). S289.
+
+Shrub textures: ambientCG Leaf Set 024, Leaf Set 022 and Bark 005 (CC0 1.0; S290 to S292).
 
 ### Privacy check (initial)
 - Runs locally and collects nothing: no personal data, no accounts, no tracking.

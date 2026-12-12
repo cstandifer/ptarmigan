@@ -2,14 +2,25 @@
 
 import * as THREE from 'three';
 import { config } from './config.js';
-import { loadData, valueAt, stateAt, eventsFor } from './data.js';
+import { loadData, valueAt, eventsFor } from './data.js';
 import { loadTerrain } from './terrain.js';
+import { tileTerrain } from './terrain-tiles.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
+import { createObstacles } from './obstacles.js';
 import { createGroundDetail } from './ground-detail.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
-import { renderPanel, renderClock, showEvent, clearHistory } from './hud.js';
+import { renderPanel, renderClock, showEvent, hideEvent, shownEvent, clearHistory, renderVegetation, renderTimberline, renderClimb, renderClimbAbout, renderScrubAbout, renderForestAbout, fillMapLegend, limitLabel } from './hud.js';
+import { loadVegetationLayers } from './vegetation-layers.js';
+import { loadPlantModels } from './plant-models.js';
+import { createVegetation } from './vegetation.js';
+import { measureSkyLight } from './plant-lighting.js';
+import { createTimberline } from './timberline.js';
+import { createTreeHeights } from './tree-heights.js';
+import { createTreeClimb } from './tree-climb.js';
+import { createMapPick, YOU_RED } from './map-pick.js';
+import { createCameraGlide } from './camera-glide.js';
 import { createYearLayers } from './year-layers.js';
 
 const data = await loadData(config.dataUrl);
@@ -24,6 +35,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 // clipping. ACES Filmic is Caitlin's choice (2026-12-01): closer to her Blender renders than AgX, which was also tried.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
+// Sun shadows, for the birds only: they cast, the ground and the birds receive. The shadow area is a small box that
+// follows the hen (see the main loop), so the cost stays low. Look choice, 2026-12-08.
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap; // with shadow.radius below for soft edges (Caitlin: "make the shadow softer")
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#a9c3e3');
@@ -40,6 +55,20 @@ const sunAz = THREE.MathUtils.degToRad(125);
 const sunEl = THREE.MathUtils.degToRad(33);
 sun.position.set(Math.sin(sunAz) * Math.cos(sunEl), Math.sin(sunEl), -Math.cos(sunAz) * Math.cos(sunEl)).multiplyScalar(10000);
 scene.add(sun);
+const sunDir = sun.position.clone().normalize();
+// The sun is split in two from the same direction: 55% casts the bird shadows, 45% doesn't, so shadows are lighter
+// (three r160 has no shadow-strength setting). Total sunlight is unchanged at 1.0.
+sun.intensity = 0.55;
+const sunFill = new THREE.DirectionalLight('#fff3e3', 0.45);
+sunFill.position.copy(sunDir);
+scene.add(sunFill);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 1, far: 120 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.01;
+scene.add(sun.target);
 
 // Light from the whole sky (image-based lighting, the "environment" in PBR). A sky model from the three.js Sky addon,
 // with its sun in the same place as the sun light, is baked once into an environment map. The terrain is a PBR
@@ -68,7 +97,7 @@ try {
   throw err;
 }
 scene.add(terrain.group);
-terrain.group.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = SKY_LIGHT_STRENGTH; });
+terrain.group.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = SKY_LIGHT_STRENGTH; o.receiveShadow = true; } });
 loading.hidden = true;
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
@@ -81,6 +110,11 @@ document.getElementById('credits').innerHTML =
 const yearLayers = await createYearLayers({ url: config.yearLayersUrl, terrain });
 scene.add(yearLayers.group);
 
+// Cut the terrain into tiles so the parts outside the view are skipped (web/src/terrain-tiles.js). Same look.
+// ?notiles draws the original whole meshes, for comparing. After the year layers, so the tiles are cut from the
+// ground already levelled under the buildings (terrain.grade).
+if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
+
 const bird = createBird(config, terrain);
 scene.add(bird.mesh);
 
@@ -89,6 +123,90 @@ scene.add(bird.mesh);
 const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
+
+// Forest and scrub from the real maps of each driving year (web/src/vegetation.js). Placed once; the year only
+// changes how big each plant is drawn.
+const vegSettings = config.vegetation;
+const vegStarted = performance.now();
+loading.textContent = 'Placing forest and scrub from the maps...';
+loading.hidden = false;
+const vegLayers = await loadVegetationLayers({
+  data,
+  manifestUrl: vegSettings.manifestUrl,
+  drivingYears: vegSettings.drivingYears,
+  holdBeforeFirst: vegSettings.holdBeforeFirst,
+  holdAfterLast: vegSettings.holdAfterLast,
+  growYears: vegSettings.assumedGrowYears,
+});
+const plantModels = await loadPlantModels({
+  baseUrl: vegSettings.modelsUrl,
+  species: [...Object.keys(vegSettings.trees.species), ...Object.keys(vegSettings.shrubs.species)],
+  cardsFile: vegSettings.cardsFile,
+  withLod1: Object.keys(vegSettings.trees.species),
+  flatCards: vegSettings.shrubs.flatCards,
+});
+const treeHeightFor = createTreeHeights(data.tree_heights_m);
+// Young trees climbing above today's forest after today, on the chosen future (web/src/tree-climb.js): a possible
+// future, capped by that future's forest limit on each side. Placed once; the year and the future decide their size.
+const climbScenario = data.treeline_climb_scenario ?? null;
+const climb = climbScenario ? await createTreeClimb({
+  scenario: climbScenario,
+  layers: vegLayers,
+  manifestUrl: vegSettings.manifestUrl,
+  heightsUrl: config.heightsUrl,
+  heightAt: terrain.heightAt,
+  ground: groundDetail.types,
+  look: vegSettings.climb,
+  species: vegSettings.trees.species,
+  models: plantModels,
+  treeHeightFor,
+  todayYear: meta.today_year,
+}) : null;
+renderClimbAbout(climbScenario);
+renderScrubAbout(data.scrub_timeline ?? null);
+renderForestAbout(data.forest_timeline ?? null);
+fillMapLegend(data.forest_timeline ?? null);
+// The one rule for when young trees show (scene, HUD and map): after today, on a chosen future. The future, or null.
+const climbFuture = (year, future) => (climb && year > meta.today_year && future ? future : null);
+const vegetation = await createVegetation({
+  layers: vegLayers,
+  models: plantModels,
+  heightAt: terrain.heightAt,
+  settings: vegSettings,
+  skyLight: measureSkyLight(renderer, scene.environment),
+  treeHeightFor,
+  climb,
+  scrubCaps: data.scrub_timeline?.caps ?? null,
+});
+scene.add(vegetation.group);
+
+// The forest limit lines, after today on the chosen future (web/src/timberline.js): the FOEN projection on the
+// Swiss side, our derived limit on the French side. They move no tree.
+const timberline = await createTimberline({
+  projections: data.timberline_projections,
+  climbCaps: climbScenario?.caps,
+  manifestUrl: vegSettings.manifestUrl,
+  heightAt: terrain.heightAt,
+  look: config.timberline,
+  pixelRatio: renderer.getPixelRatio(), // the line's width and pattern are set in screen pixels
+});
+scene.add(timberline.group);
+// One on-screen tag per forest limit line shown (Swiss, French), made as needed.
+const limitTagBox = document.getElementById('timberline-labels');
+const limitTags = [];
+const labelPoint = new THREE.Vector3();
+loading.hidden = true;
+console.info(`Vegetation ready in ${Math.round(performance.now() - vegStarted)} ms`, vegetation.counts());
+
+// Rocks block the bird; low ones it hops onto (web/src/obstacles.js). Add ?obstacles to see what blocks.
+const obstacles = createObstacles({ terrain, groundDetail, birdRadius: config.birdRadius });
+bird.setObstacles(obstacles);
+const obstacleView = new URLSearchParams(location.search).has('obstacles') ? new THREE.Points(
+  new THREE.BufferGeometry(),
+  new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }),
+) : null;
+let obstacleViewAt = null;
+if (obstacleView) { obstacleView.renderOrder = 10; obstacleView.frustumCulled = false; scene.add(obstacleView); }
 
 // Ground-type check view: add ?ground to the address (web/src/ground-view.js). For checking the land-cover maps.
 const groundParam = new URLSearchParams(location.search).get('ground');
@@ -109,7 +227,7 @@ let fpsStart = performance.now();
 // Marker that shows where the bird is when zoomed out.
 const marker = new THREE.Mesh(
   new THREE.RingGeometry(0.6, 0.8, 32).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: '#d1301f', transparent: true, depthTest: false }),
+  new THREE.MeshBasicMaterial({ color: YOU_RED, transparent: true, depthTest: false }),
 );
 marker.renderOrder = 10;
 scene.add(marker);
@@ -212,19 +330,50 @@ slider.min = meta.first_year;
 slider.max = meta.last_year;
 slider.addEventListener('input', () => clock.setYear(Number(slider.value)));
 document.getElementById('play').addEventListener('click', () => clock.togglePlay());
-// Hidden demo key: Space pauses or plays the clock.
+// Hidden demo key: P pauses or plays the clock (was Space until Space became the jump, 2026-12-08).
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); clock.togglePlay(); }
+  if (e.code === 'KeyP' && e.target === document.body) { e.preventDefault(); clock.togglePlay(); }
 });
+
+// The map: pick where the bird goes (explore mode only, config.js play.mode; decision 2026-12-04).
+// The clock pauses while the map is open and picks up where it was on close; if it was already paused it stays paused.
+// During the future question the map does not open: the choice and its 30 second wait come first.
+// During the opening shot the map may open: that ends the opening shot, and the clock starts when the map closes.
+const glide = createCameraGlide({ seconds: config.map.glideSeconds, lift: config.map.glideLift, heightAt: terrain.heightAt });
+let clockWasPlaying = false;
+const mapPick = config.play.mode !== 'explore' ? null : createMapPick({
+  terrain,
+  vegLayers,
+  look: config.map,
+  getYear: () => clock.state.year,
+  // Young trees on the map: only after today, on the chosen future (the same rule as the scene).
+  climbShownAt: climb ? (x, z) => climb.shownAt(x, z, clock.state.year, climbFuture(clock.state.year, clock.state.future)) : null,
+  getBird: () => ({ x: bird.mesh.position.x, z: bird.mesh.position.z, heading: bird.heading() }),
+  canOpen: () => !dialog.open,
+  onOpen: () => {
+    clockWasPlaying = openingDone ? clock.state.playing : true;
+    openingDone = true;
+    clock.state.playing = false;
+  },
+  onClose: () => {
+    if (clockWasPlaying && !clock.state.waitingForChoice) clock.state.playing = true;
+  },
+  onDrop: (x, z) => {
+    glide.start(view.camera); // from the view as it is now...
+    bird.mesh.position.set(x, terrain.heightAt(x, z), z);
+    view.snap(bird.mesh, bird.heading()); // ...to the bird at its new spot
+    view.setZoomGoal(0);
+  },
+});
+if (!mapPick) document.getElementById('map-open').hidden = true;
 
 // Read every field for a year. Repaint only when the numbers change.
 function valuesFor(year, future) {
   return {
-    treeline: valueAt(data, 'treeline_m', year, future),
-    snowline: valueAt(data, 'snowline_m', year, future),
+    forestTopCh: valueAt(data, 'forest_top_ch_m', year, future),
+    forestTopFr: valueAt(data, 'forest_top_fr_m', year, future),
     bandLow: valueAt(data, 'habitat_band_low_m', year, future),
     bandHigh: valueAt(data, 'habitat_band_high_m', year, future),
-    trail: stateAt(data, 'trail_condition', year, future),
   };
 }
 
@@ -233,10 +382,11 @@ function updateWorld(values) {
   const key = Object.values(values).map((v) => (typeof v.value === 'number' ? Math.round(v.value) : v.value)).join('|');
   if (key === lastPainted) return;
   lastPainted = key;
-  // Drawn by year for now: the treeline (forest below it) and the habitat band. Snow, glaciers, scrub and trails
-  // come back as their own year layers later.
+  // Drawn by year here: the habitat band. Forest and scrub are drawn as plants from the real maps (vegetation.js).
+  // The old dark green treeline tint is retired: it drew forest below a stand-in height, which disagreed with the
+  // maps (for example on the Swiss side in 1863, where there is no map and the scene is bare). terrain.setTreeline
+  // is kept, unused, in case Caitlin wants the tint back. Snow, glaciers and trails come back as year layers later.
   terrain.setBand(values.bandLow.value, values.bandHigh.value);
-  terrain.setTreeline(values.treeline.value);
 }
 
 window.addEventListener('resize', () => {
@@ -244,6 +394,78 @@ window.addEventListener('resize', () => {
   view.camera.aspect = window.innerWidth / window.innerHeight;
   view.camera.updateProjectionMatrix();
 });
+
+// Test handle: add ?debug to the address to reach the scene objects from the browser console. Not used otherwise.
+if (new URLSearchParams(location.search).has('debug')) window.ptarmigan = { scene, renderer, vegetation, timberline, climb, clock, view, bird, terrain, mapPick, glide, vegLayers };
+
+// The text tag of each forest limit line shown, on the part of that line nearest the bird that is in view
+// (timberline.js picks it), with its status word (hud.js). It fades in with the line, quickly, so it is fully readable
+// well before the line is. It never covers the corner (year and height), the key, the event card, the bottom line or
+// the tag before it: it moves down past them a little, and when that would take it too far from its line, or its
+// point is at the very edge of the window or under the HUD, it is hidden instead (2026-12-08: a tag sat over the
+// year and height).
+const TAG_FADE_SPEED = 3; // the tag is fully readable once the line is a third faded in
+const TAG_MARGIN_PX = 8;
+const TAG_EDGE_PX = 40; // a point closer than this to the window's edge gets no tag
+const TAG_MAX_SHIFT_PX = 70; // the furthest a tag may be moved from its point to clear something
+const hudBoxes = ['corner', 'map-key', 'event', 'notice'].map((id) => document.getElementById(id));
+const boxOf = (r) => ({ left: r.left, top: r.top, w: r.width, h: r.height });
+const overlaps = (a, b) => a.left < b.left + b.w && b.left < a.left + a.w && a.top < b.top + b.h && b.top < a.top + a.h;
+
+// Screen boxes to keep clear: the HUD parts showing now.
+function takenByHud() {
+  return hudBoxes
+    .filter((box) => !box.hidden && Number(getComputedStyle(box).opacity) > 0.05)
+    .map((box) => boxOf(box.getBoundingClientRect()))
+    .filter((b) => b.w > 0 && b.h > 0);
+}
+
+// Where one tag goes for an anchor point (x, y) in pixels, clear of the boxes in taken, or null to hide it.
+// hud: the HUD boxes; a point under one of them is hidden by it, so its line gets no tag there.
+function tagSpot(x, y, w, h, taken, hud) {
+  const W = window.innerWidth, H = window.innerHeight;
+  if (x < TAG_EDGE_PX || x > W - TAG_EDGE_PX || y < TAG_EDGE_PX || y > H - TAG_EDGE_PX) return null;
+  if (hud.some((b) => x > b.left - TAG_MARGIN_PX && x < b.left + b.w + TAG_MARGIN_PX && y > b.top - TAG_MARGIN_PX && y < b.top + b.h + TAG_MARGIN_PX)) return null;
+  // The tag hangs just below its point (style.css); left and top are its top-left corner.
+  const spot = { left: THREE.MathUtils.clamp(x - w / 2, TAG_MARGIN_PX, W - w - TAG_MARGIN_PX), top: y + h * 0.6, w, h };
+  const wanted = spot.top;
+  // Move down past whatever it covers, a few times over, since moving can bring it onto the next box.
+  for (let pass = 0; pass < 3; pass++) {
+    for (const other of taken) if (overlaps(spot, other)) spot.top = other.top + other.h + TAG_MARGIN_PX / 2;
+  }
+  if (spot.top - wanted > TAG_MAX_SHIFT_PX || spot.top + h > H - TAG_MARGIN_PX) return null;
+  if (taken.some((other) => overlaps(spot, other))) return null;
+  return spot;
+}
+
+function placeLimitTags(limit) {
+  const tags = limit ? limit.tags : [];
+  while (limitTags.length < tags.length) {
+    const box = document.createElement('div');
+    box.className = 'limit-label';
+    limitTagBox.append(box);
+    limitTags.push(box);
+  }
+  const hud = takenByHud();
+  const taken = [...hud];
+  limitTags.forEach((box, i) => {
+    const tag = tags[i];
+    if (tag) {
+      const html = limitLabel(tag.entry);
+      if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+    }
+    if (!tag?.at) { box.style.opacity = 0; return; }
+    labelPoint.copy(tag.at).project(view.camera);
+    const x = (labelPoint.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-labelPoint.y * 0.5 + 0.5) * window.innerHeight;
+    const spot = tagSpot(x, y, box.offsetWidth, box.offsetHeight, taken, hud);
+    if (!spot) { box.style.opacity = 0; return; }
+    taken.push(spot); // the next tag keeps clear of this one
+    box.style.opacity = Math.min(1, limit.amount * TAG_FADE_SPEED);
+    box.style.left = `${spot.left}px`;
+    box.style.top = `${spot.top}px`;
+  });
+}
 
 // Main loop.
 const timer = new THREE.Clock();
@@ -257,14 +479,25 @@ function frame() {
   clock.tick(dt);
   bird.update(dt);
   view.update(bird.mesh, bird.heading(), dt);
+  glide.apply(view.camera, dt); // only while flying to a spot picked on the map
+  // Keep the sun's small shadow box centred on the hen. Same direction as before, so the lighting doesn't change.
+  sun.target.position.copy(bird.mesh.position);
+  sun.position.copy(bird.mesh.position).addScaledVector(sunDir, 60);
   groundDetail.group.visible = view.zoom() < 0.6;
   groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
+  if (obstacleView && (!obstacleViewAt || bird.mesh.position.distanceTo(obstacleViewAt) > 0.25)) {
+    obstacleViewAt = bird.mesh.position.clone();
+    const { pos, col } = obstacles.debugPoints(obstacleViewAt.x, obstacleViewAt.z);
+    obstacleView.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    obstacleView.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
   if (fpsBox) {
     fpsFrames++;
     const now = performance.now();
     if (now - fpsStart > 1000) {
       const c = groundDetail.counts();
-      fpsBox.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsStart))} fps | tufts ${c.tufts} flowers ${c.flowers} stones ${c.stones} tiles ${c.tiles}`;
+      const v = Object.entries(vegetation.counts()).map(([name, n]) => `${name} ${n.all}/${Object.values(n.close).join('+')}`).join(' ');
+      fpsBox.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsStart))} fps | tufts ${c.tufts} flowers ${c.flowers} stones ${c.stones} tiles ${c.tiles} | plants all/close (full+lod1): ${v}`;
       fpsFrames = 0;
       fpsStart = now;
     }
@@ -295,13 +528,26 @@ function frame() {
   const { year, future, playing } = clock.state;
   const values = valuesFor(year, future);
   updateWorld(values);
+  // Young trees only after today, on the chosen future.
+  const youngFuture = climbFuture(year, future);
+  vegetation.update(year, view.camera, youngFuture ? climb.futureBit(youngFuture) : 0);
+  renderVegetation(vegLayers, year, meta.today_year);
+  renderClimb(youngFuture ? climbScenario : null);
+  const limit = timberline.update(year, future, meta.today_year, bird.mesh.position, view.camera);
+  renderTimberline(limit);
+  placeLimitTags(limit);
 
-  // History markers: show the latest event the clock just passed.
+  // History markers: show the latest event the clock just passed, if it is still recent. A jump (demo key, year
+  // slider, map) passes over many events at once: only one within config.eventWindowYears of the new year is shown,
+  // and a card from outside that window is cleared, so an old card never stays after a jump (2026-12-08).
+  // Year layers (lifts, buildings, cows) move with the clock and add their own one-liners.
   yearLayers.update(year, playing ? dt : 0);
+  const recent = (e) => e.year <= year && year - e.year <= config.eventWindowYears;
   const passed = [...eventsFor(data, future), ...yearLayers.events]
     .sort((a, b) => a.year - b.year)
-    .filter((e) => e.year > lastYear && e.year <= year);
+    .filter((e) => e.year > lastYear && recent(e));
   if (passed.length) showEvent(passed[passed.length - 1], () => openDrawer('history-section'));
+  else if (shownEvent() && !recent(shownEvent())) hideEvent();
   lastYear = year;
 
   renderPanel({

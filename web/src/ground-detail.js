@@ -864,6 +864,48 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
   // (Caitlin's ridge photos; review section 13). Rows are about FIN_ROW_M apart across the strike and broken into
   // runs along it. Heights 0.3 to 2 m, taller on the mapped rock than on the grassy crests. A look on real placement.
   const FIN_CELL = 1.6, FIN_ROW_M = 2.6;
+  // The fin in one FIN_CELL square, or null. Worked out once and remembered, so the tiles and the bird's obstacle
+  // check (rocksNear) always agree on where each fin stands.
+  const finMemo = new Map();
+  function finIn(ix, iz) {
+    const key = ix * 100003 + iz;
+    if (finMemo.has(key)) return finMemo.get(key);
+    let fin = null;
+    const x = (ix + hash(ix, iz, 201)) * FIN_CELL, z = (iz + hash(ix, iz, 202)) * FIN_CELL;
+    const w = types.weightsAt(x, z);
+    // Ridge crest: the ground 6 m to either side across the strike lies lower than here.
+    const h = terrain.heightAt(x, z);
+    const crest = h - 0.5 * (terrain.heightAt(x + acrossH.x * 6, z + acrossH.z * 6) + terrain.heightAt(x - acrossH.x * 6, z - acrossH.z * 6));
+    const onCrest = THREE.MathUtils.smoothstep(crest, 0.3, 1.2) * (w.meadow + w.rock + w.scree);
+    // Not on steep faces (fins there stuck straight out of cliffs like boards): only up to about 35 degrees.
+    const sl = Math.hypot(terrain.heightAt(x + 1, z) - terrain.heightAt(x - 1, z), terrain.heightAt(x, z + 1) - terrain.heightAt(x, z - 1)) / 2;
+    const where = Math.max(w.rock, 0.8 * onCrest) * (1 - THREE.MathUtils.smoothstep(sl, 0.55, 0.75));
+    if (where >= 0.15 && untouched(x, z)) {
+      // Rows across the strike, and runs and gaps along it.
+      const across = (x * acrossH.x + z * acrossH.z) / FIN_ROW_M + noise2(x * 0.08, z * 0.08, 203) * 0.8;
+      const along = x * acrossH.z - z * acrossH.x;
+      const inRow = 1 - THREE.MathUtils.smoothstep(Math.abs(across - Math.round(across)), 0.18, 0.35);
+      const run = THREE.MathUtils.smoothstep(noise2(along * 0.12 + Math.round(across) * 7.3, Math.round(across) * 3.1, 204), 0.25, 0.45);
+      if (hash(ix, iz, 205) <= where * inRow * run) {
+        // Shorter on grassy crests (mostly 0.2 to 0.6 m showing), taller on mapped rock.
+        const height = w.rock > 0.5 ? 0.5 + 1.5 * hash(ix, iz, 206) ** 1.6 : 0.4 + 0.6 * hash(ix, iz, 206) ** 1.6;
+        const light = types.rockLightness(x, z);
+        const lichen = hash(ix, iz, 207) < (light > 0.4 ? 0.7 : 0.3) ? 1 : 0;
+        const shape = Math.floor(hash(ix, iz, 208) * finShapes.length);
+        const s = height;
+        fin = {
+          x, z, shape, sink: 0,
+          scale: [s * (0.8 + 0.4 * hash(ix, iz, 209)), s, s],
+          yaw: finYaw + (hash(ix, iz, 210) - 0.5) * 0.25,
+          colour: [light, lichen, 0.85 + 0.3 * hash(ix, iz, 211)],
+          tilt: finLean * 0.3 * (0.7 + 0.6 * hash(ix, iz, 212)),
+        };
+      }
+    }
+    if (finMemo.size > 200000) finMemo.clear();
+    finMemo.set(key, fin);
+    return fin;
+  }
   function buildFinTile(tx, tz) {
     const tiles = new THREE.Group();
     if (!finShapes.length) return tiles;
@@ -871,34 +913,49 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
     const x0 = tx * FIN_TILE_M, z0 = tz * FIN_TILE_M;
     for (let iz = Math.floor(z0 / FIN_CELL); iz < Math.floor((z0 + FIN_TILE_M) / FIN_CELL); iz++) {
       for (let ix = Math.floor(x0 / FIN_CELL); ix < Math.floor((x0 + FIN_TILE_M) / FIN_CELL); ix++) {
-        const x = (ix + hash(ix, iz, 201)) * FIN_CELL, z = (iz + hash(ix, iz, 202)) * FIN_CELL;
-        const w = types.weightsAt(x, z);
-        // Ridge crest: the ground 6 m to either side across the strike lies lower than here.
-        const h = terrain.heightAt(x, z);
-        const crest = h - 0.5 * (terrain.heightAt(x + acrossH.x * 6, z + acrossH.z * 6) + terrain.heightAt(x - acrossH.x * 6, z - acrossH.z * 6));
-        const onCrest = THREE.MathUtils.smoothstep(crest, 0.3, 1.2) * (w.meadow + w.rock + w.scree);
-        // Not on steep faces (fins there stuck straight out of cliffs like boards): only up to about 35 degrees.
-        const sl = Math.hypot(terrain.heightAt(x + 1, z) - terrain.heightAt(x - 1, z), terrain.heightAt(x, z + 1) - terrain.heightAt(x, z - 1)) / 2;
-        const where = Math.max(w.rock, 0.8 * onCrest) * (1 - THREE.MathUtils.smoothstep(sl, 0.55, 0.75));
-        if (where < 0.15 || !untouched(x, z)) continue;
-        // Rows across the strike, and runs and gaps along it.
-        const across = (x * acrossH.x + z * acrossH.z) / FIN_ROW_M + noise2(x * 0.08, z * 0.08, 203) * 0.8;
-        const along = x * acrossH.z - z * acrossH.x;
-        const inRow = 1 - THREE.MathUtils.smoothstep(Math.abs(across - Math.round(across)), 0.18, 0.35);
-        const run = THREE.MathUtils.smoothstep(noise2(along * 0.12 + Math.round(across) * 7.3, Math.round(across) * 3.1, 204), 0.25, 0.45);
-        if (hash(ix, iz, 205) > where * inRow * run) continue;
-        // Shorter on grassy crests (mostly 0.2 to 0.6 m showing), taller on mapped rock.
-        const height = w.rock > 0.5 ? 0.5 + 1.5 * hash(ix, iz, 206) ** 1.6 : 0.4 + 0.6 * hash(ix, iz, 206) ** 1.6;
-        const light = types.rockLightness(x, z);
-        const lichen = hash(ix, iz, 207) < (light > 0.4 ? 0.7 : 0.3) ? 1 : 0;
-        const shape = Math.floor(hash(ix, iz, 208) * finShapes.length);
-        const s = height;
-        finC[shape].add(x, z, [s * (0.8 + 0.4 * hash(ix, iz, 209)), s, s], finYaw + (hash(ix, iz, 210) - 0.5) * 0.25, 0,
-          [light, lichen, 0.85 + 0.3 * hash(ix, iz, 211)], finLean * 0.3 * (0.7 + 0.6 * hash(ix, iz, 212)));
+        const f = finIn(ix, iz);
+        if (f) finC[f.shape].add(f.x, f.z, f.scale, f.yaw, f.sink, f.colour, f.tilt);
       }
     }
     finC.forEach((c, i) => { const m = c.mesh(finShapes[i], finMats[i]); if (m) tiles.add(m); });
     return tiles;
+  }
+
+  // The rock fins and blocks standing within r metres of (x, z), for the bird's obstacle check (web/src/obstacles.js).
+  // Each comes with its shape and the same placement the tiles draw it with, so the check uses the rock's real form.
+  // Packed scree stones are included too: never tall enough to block, the bird walks over them.
+  function placement(x, z, scale, yaw, sink, tilt) {
+    pv.set(x, terrain.heightAt(x, z) - sink, z);
+    q.setFromAxisAngle(up, yaw);
+    if (tilt) q.multiply(tq.setFromAxisAngle(side, tilt));
+    sv.set(scale[0], scale[1], scale[2]);
+    return new THREE.Matrix4().compose(pv, q, sv);
+  }
+  function rocksNear(x, z, r) {
+    const list = [];
+    // Blocks reach up to about 5 m across, fins about 4 m long, so search that far past r.
+    for (let iz = Math.floor((z - r - 5) / STONE_CELL); iz <= Math.floor((z + r + 5) / STONE_CELL); iz++) {
+      for (let ix = Math.floor((x - r - 5) / STONE_CELL); ix <= Math.floor((x + r + 5) / STONE_CELL); ix++) {
+        const s = stoneIn(ix, iz);
+        if (s) list.push({ id: `s${ix},${iz}`, geometry: stoneShapes[s.shape], place: () => placement(s.x, s.z, s.scale, s.yaw, s.sink, s.tilt) });
+      }
+    }
+    if (finShapes.length) {
+      for (let iz = Math.floor((z - r - 4) / FIN_CELL); iz <= Math.floor((z + r + 4) / FIN_CELL); iz++) {
+        for (let ix = Math.floor((x - r - 4) / FIN_CELL); ix <= Math.floor((x + r + 4) / FIN_CELL); ix++) {
+          const f = finIn(ix, iz);
+          if (f) list.push({ id: `f${ix},${iz}`, geometry: finShapes[f.shape], place: () => placement(f.x, f.z, f.scale, f.yaw, f.sink, f.tilt) });
+        }
+      }
+    }
+    // The packed scree stones (all shown within 7 m of the bird, see pebbleKeep); about half a metre at most.
+    for (let iz = Math.floor((z - r - 0.6) / PEBBLE_CELL); iz <= Math.floor((z + r + 0.6) / PEBBLE_CELL); iz++) {
+      for (let ix = Math.floor((x - r - 0.6) / PEBBLE_CELL); ix <= Math.floor((x + r + 0.6) / PEBBLE_CELL); ix++) {
+        const p = pebbleIn(ix, iz);
+        if (p) list.push({ id: `p${ix},${iz}`, geometry: pebbleShapes[p.shape], place: () => placement(p.x, p.z, p.scale, p.yaw, p.sink, p.tilt) });
+      }
+    }
+    return list;
   }
 
   function buildStoneTile(tx, tz) {
@@ -978,34 +1035,53 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
   // mostly 5 to 30 cm. At random angles, half sunk. Like the grass, every spot has a fixed rank and a tile builds those
   // ranked below `level`, so nearer tiles hold the same stones plus more.
   const PEBBLE_CELL = 0.14;
+  // The packed stone in one PEBBLE_CELL square, or null. Remembered, so the tiles and the bird's obstacle check
+  // (rocksNear) agree. rank: the stone's fixed random rank; a tile builds only stones ranked below its level.
+  const pebbleMemo = new Map();
+  function pebbleIn(ix, iz) {
+    const key = ix * 100003 + iz;
+    if (pebbleMemo.has(key)) return pebbleMemo.get(key);
+    let pebble = null;
+    const rank = hash(ix, iz, 120);
+    const x = (ix + hash(ix, iz, 121)) * PEBBLE_CELL, z = (iz + hash(ix, iz, 122)) * PEBBLE_CELL;
+    const w = types.weightsAt(x, z);
+    // Not on the bare rock ledges, only on scree (see the blocks above).
+    const stonyHere = 0.9 * w.scree * (1 - THREE.MathUtils.smoothstep(w.rock, 0.1, 0.4));
+    if (stonyHere >= 0.02) {
+      // Small stones: in small heaps and lobes, and more of them near the rock they fall from (the top of the scree
+      // holds the small stuff, review 11a).
+      const pile = pileAt(x, z);
+      const nearRock = types.belowRock(x, z) < 30;
+      const chance = stonyHere * (pile.inside > 0 ? 0.25 * THREE.MathUtils.smoothstep(pile.inside, 0, 0.25) : nearRock ? 0.06 : 0.015);
+      if (hash(ix, iz, 124) <= chance && untouched(x, z)) {
+        // Big at the foot, small near the top of the heap and loose between heaps.
+        const size = (0.05 + 0.22 * hash(ix, iz, 125) ** 2) * (1 + 0.9 * pile.foot) * (1 - 0.35 * THREE.MathUtils.smoothstep(pile.inside, 0.5, 1));
+        const light = THREE.MathUtils.clamp(types.rockLightness(x, z) + (hash(ix, iz, 126) - 0.5) * 0.3, 0, 1);
+        // Proportions by rock: schist flakes flat, granite chunky (review 11b).
+        const flat = 0.3 + 0.5 * THREE.MathUtils.smoothstep(light, 0.3, 0.7) * (0.7 + 0.6 * hash(ix, iz, 127));
+        pebble = {
+          x, z, rank, size,
+          scale: [size * (0.9 + 0.4 * hash(ix, iz, 128)), size * flat, size * (0.7 + 0.3 * hash(ix, iz, 129))],
+          tilt: (hash(ix, iz, 130) - 0.5) * 1.4,
+          shape: Math.floor(hash(ix, iz, 131) * pebbleShapes.length),
+          yaw: hash(ix, iz, 132) * 6.283,
+          sink: size * flat * 0.4 - pile.lift * (0.7 + 0.6 * hash(ix, iz, 134)),
+          colour: [light, rank, 0.95 + 0.4 * hash(ix, iz, 133)],
+        };
+      }
+    }
+    if (pebbleMemo.size > 400000) pebbleMemo.clear();
+    pebbleMemo.set(key, pebble);
+    return pebble;
+  }
   function buildPebbleTile(tx, tz, level) {
     const tiles = new THREE.Group();
     const pebbleC = pebbleShapes.map(collector);
     const x0 = tx * TILE_M, z0 = tz * TILE_M;
     for (let iz = Math.floor(z0 / PEBBLE_CELL); iz < Math.floor((z0 + TILE_M) / PEBBLE_CELL); iz++) {
       for (let ix = Math.floor(x0 / PEBBLE_CELL); ix < Math.floor((x0 + TILE_M) / PEBBLE_CELL); ix++) {
-        const rank = hash(ix, iz, 120);
-        if (rank >= level) continue;
-        const x = (ix + hash(ix, iz, 121)) * PEBBLE_CELL, z = (iz + hash(ix, iz, 122)) * PEBBLE_CELL;
-        const w = types.weightsAt(x, z);
-        // Not on the bare rock ledges, only on scree (see the blocks above).
-        const stonyHere = 0.9 * w.scree * (1 - THREE.MathUtils.smoothstep(w.rock, 0.1, 0.4));
-        if (stonyHere < 0.02) continue;
-        // Small stones: in small heaps and lobes, and more of them near the rock they fall from (the top of the scree
-        // holds the small stuff, review 11a).
-        const pile = pileAt(x, z);
-        const nearRock = types.belowRock(x, z) < 30;
-        const chance = stonyHere * (pile.inside > 0 ? 0.25 * THREE.MathUtils.smoothstep(pile.inside, 0, 0.25) : nearRock ? 0.06 : 0.015);
-        if (hash(ix, iz, 124) > chance || !untouched(x, z)) continue;
-        // Big at the foot, small near the top of the heap and loose between heaps.
-        const size = (0.05 + 0.22 * hash(ix, iz, 125) ** 2) * (1 + 0.9 * pile.foot) * (1 - 0.35 * THREE.MathUtils.smoothstep(pile.inside, 0.5, 1));
-        const light = THREE.MathUtils.clamp(types.rockLightness(x, z) + (hash(ix, iz, 126) - 0.5) * 0.3, 0, 1);
-        // Proportions by rock: schist flakes flat, granite chunky (review 11b).
-        const flat = 0.3 + 0.5 * THREE.MathUtils.smoothstep(light, 0.3, 0.7) * (0.7 + 0.6 * hash(ix, iz, 127));
-        const scale = [size * (0.9 + 0.4 * hash(ix, iz, 128)), size * flat, size * (0.7 + 0.3 * hash(ix, iz, 129))];
-        const tilt = (hash(ix, iz, 130) - 0.5) * 1.4;
-        pebbleC[Math.floor(hash(ix, iz, 131) * pebbleC.length)].add(x, z, scale, hash(ix, iz, 132) * 6.283,
-          size * flat * 0.4 - pile.lift * (0.7 + 0.6 * hash(ix, iz, 134)), [light, rank, 0.95 + 0.4 * hash(ix, iz, 133)], tilt);
+        const p = pebbleIn(ix, iz);
+        if (p && p.rank < level) pebbleC[p.shape].add(p.x, p.z, p.scale, p.yaw, p.sink, p.colour, p.tilt);
       }
     }
     pebbleC.forEach((c, i) => { const m = c.mesh(pebbleShapes[i], pebbleMat); if (m) tiles.add(m); });
@@ -1096,6 +1172,7 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
   return {
     group,
     types,
+    rocksNear,
     // Call every frame with the bird's position. Builds at most BUILD_MS of tiles per frame, nearest first, including
     // tiles just beyond the edge, so they are ready (and still thinned to nothing) before they show.
     update(position) {
