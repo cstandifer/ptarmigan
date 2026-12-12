@@ -179,7 +179,7 @@
     "S116",
     "S401"
    ],
-   "note": "Same corridor on the 1971 and 2019 Swiss map editions. Removed in 2032 by the Caiset chair scenario (placeholder year)."
+   "note": "Same corridor on the 1971 and 2019 Swiss map editions. Removed in 2032 by the Caiset chair scenario (assumption: planned, no date announced)."
   },
   {
    "id": "col_de_balme",
@@ -362,7 +362,7 @@
    "sources": [
     "S116"
    ],
-   "note": "Removed in 2032 by the Caiset chair scenario (placeholder year)."
+   "note": "Removed in 2032 by the Caiset chair scenario (assumption: planned, no date announced)."
   },
   {
    "id": "aiguillette",
@@ -651,98 +651,13 @@
      "from": 2032,
      "to": 2100,
      "look": "chair1992",
-     "status": "scenario"
+     "status": "assumption"
     }
    ],
    "sources": [
     "S116"
    ],
-   "note": "Planned in S116 with no date or line. Placeholder year 2032 and a placeholder line on the Col de Balme button-lift corridor, today's chair design."
-  },
-  {
-   "id": "second_future_chair",
-   "name": "A second new chairlift (a possible future)",
-   "line": [
-    [
-     -1380.7,
-     461.1
-    ],
-    [
-     -1375.2,
-     452.1
-    ],
-    [
-     -1331.1,
-     385.8
-    ],
-    [
-     -1290.9,
-     320.1
-    ],
-    [
-     -1255.1,
-     262.2
-    ],
-    [
-     -1185.2,
-     153.3
-    ],
-    [
-     -1145.2,
-     90.4
-    ],
-    [
-     -1079.3,
-     -10.5
-    ],
-    [
-     -1051.5,
-     -55.2
-    ],
-    [
-     -1014.8,
-     -115.6
-    ],
-    [
-     -970.5,
-     -187.0
-    ],
-    [
-     -915.9,
-     -274.6
-    ],
-    [
-     -884.8,
-     -323.0
-    ],
-    [
-     -831.1,
-     -405.9
-    ],
-    [
-     -760.2,
-     -452.1
-    ],
-    [
-     -621.8,
-     -462.3
-    ],
-    [
-     -599.6,
-     -463.9
-    ]
-   ],
-   "pylons": 11,
-   "eras": [
-    {
-     "from": 2045,
-     "to": 2100,
-     "look": "chair1992",
-     "status": "scenario"
-    }
-   ],
-   "sources": [],
-   "note": "No source. Placeholder year about 2045 and a placeholder line on the Plan des Reines corridor, today's chair design (her words 12-07)."
+   "note": "Planned in S116 (2019) with no date or line. 2032 is an assumption: planned, no date announced. A 2017 remontees-mecaniques.net report puts it after the Charamillon gondola (done 2023), and the Chamonix ski-area contract amendment of 7 Dec 2023 plans Le Tour investment over 6 years. Line on the Col de Balme button-lift corridor and today's chair design are also assumptions."
   }
  ],
  "buildings": [
@@ -827,25 +742,25 @@
     "S421",
     "S422"
    ],
-   "note": "Footprint from IGN BD TOPO (233 m2; VECTOR25 gives 275 m2). Opening about 1864 (Baedeker 1863: 'shortly to be opened'). Two storeys (GWR). Looks from design sheet 1. 1952 look change is a placeholder tied to her 1952 picnic-table pick [assumption]."
+   "note": "Footprint from IGN BD TOPO (233 m2; VECTOR25 gives 275 m2). Opening about 1864 (Baedeker 1863: 'shortly to be opened'). Two storeys (GWR). Looks from design sheet 1. 1952 look change is an assumption tied to her 1952 picnic-table pick [assumption]."
   },
   {
    "id": "french_pavilion",
    "ring": [
     [
-     -58.0,
+     -70.0,
      -45.0
     ],
     [
-     -48.0,
+     -60.0,
      -45.0
     ],
     [
-     -48.0,
+     -60.0,
      -38.0
     ],
     [
-     -58.0,
+     -70.0,
      -38.0
     ]
    ],
@@ -853,15 +768,15 @@
    "eras": [
     {
      "from": 1850,
-     "to": 1863,
+     "to": 1860,
      "look": "pavilion",
      "status": "documented"
     },
     {
-     "from": 1864,
-     "to": 1901,
+     "from": 1861,
+     "to": 1863,
      "look": "pavilion_empty",
-     "status": "assumption"
+     "status": "documented"
     }
    ],
    "sources": [
@@ -869,7 +784,49 @@
     "S411",
     "S113"
    ],
-   "note": "Wooden chalet, red roof (Dumas 1832 via S112). Position is a GUESS. Empty from about 1864 and gone by 1902, leaving a footing (assumption A1)."
+   "note": "Wooden inn, red roof (Dumas 1832 via S112). Lease 1840; 'la batisse de bois devient ruine' 1861 (Christine a Chamonix blog). Position is a GUESS."
+  },
+  {
+   "id": "second_inn",
+   "ring": [
+    [
+     -53.0,
+     -45.0
+    ],
+    [
+     -36.0,
+     -45.0
+    ],
+    [
+     -36.0,
+     -36.0
+    ],
+    [
+     -53.0,
+     -36.0
+    ]
+   ],
+   "height_m": 5.5,
+   "eras": [
+    {
+     "from": 1864,
+     "to": 1945,
+     "look": "inn_stone",
+     "status": "documented"
+    },
+    {
+     "from": 1946,
+     "to": 1959,
+     "look": "inn_stone_empty",
+     "status": "assumption"
+    }
+   ],
+   "sources": [
+    "S423",
+    "S424",
+    "S425"
+   ],
+   "note": "Second long 2-storey stone building beside the Hotel Suisse: Ferrand photo before 1926 (S423), two buildings on every Siegfried edition to 1967 (S424), one building on the first LK25 1968 (S425). Build year, use and demolition year unknown: built with the Swiss inn about 1864, empty from 1946 and gone from 1960 [assumption]. West of the refuge and a little lower, about 7 m from its west end, per the photo; exact position is a GUESS."
   },
   {
    "id": "balme_1",
@@ -902,7 +859,8 @@
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -937,7 +895,8 @@
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -976,7 +935,8 @@
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -1004,14 +964,21 @@
    "eras": [
     {
      "from": 1850,
-     "to": 2100,
+     "to": 1954,
      "look": "cowshed",
      "status": "documented"
+    },
+    {
+     "from": 1955,
+     "to": 2100,
+     "look": "cowshed_weathered",
+     "status": "guess"
     }
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -1039,14 +1006,21 @@
    "eras": [
     {
      "from": 1850,
-     "to": 2100,
+     "to": 1954,
      "look": "cowshed",
      "status": "documented"
+    },
+    {
+     "from": 1955,
+     "to": 2100,
+     "look": "cowshed_weathered",
+     "status": "guess"
     }
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -1078,14 +1052,21 @@
    "eras": [
     {
      "from": 1850,
-     "to": 2100,
+     "to": 1954,
      "look": "cowshed",
      "status": "documented"
+    },
+    {
+     "from": 1955,
+     "to": 2100,
+     "look": "cowshed_weathered",
+     "status": "guess"
     }
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -1113,14 +1094,21 @@
    "eras": [
     {
      "from": 1850,
-     "to": 2100,
+     "to": 1954,
      "look": "cowshed",
      "status": "documented"
+    },
+    {
+     "from": 1955,
+     "to": 2100,
+     "look": "cowshed_weathered",
+     "status": "guess"
     }
    ],
    "sources": [
     "S111",
-    "S417"
+    "S417",
+    "S85"
    ],
    "note": "Whymper 1896: '7 cow-sheds called Balme'. Today's small buildings at the Chalets de Balme (IGN) stand in for the seven sheds; that they are the same sheds is [assumption]."
   },
@@ -3044,47 +3032,32 @@
   }
  ],
  "herd": {
-  "pasture_centres": [
-   [
-    -1560,
-    600
-   ],
-   [
-    -1100,
-    420
-   ],
-   [
-    -700,
-    250
-   ]
-  ],
-  "spread_m": 70,
   "eras": [
    {
     "from": 1850,
     "to": 1876,
-    "cows": 40,
+    "cows": 100,
     "status": "assumption",
-    "note": "Cows on both sides, breed unknown (S44, S114). Count is a guess."
+    "note": "Cows on both sides, breed unknown (S44, S114). Head count is a guess."
    },
    {
     "from": 1877,
     "to": 1950,
-    "cows": 80,
+    "cows": 160,
     "status": "assumption",
-    "note": "Peak alpage (her decision 11-29). Loriaz held about 250 animals before 1914, analogy only (S44). Count is a guess."
+    "note": "Peak alpage (her decision 11-29). About 160 head (S85, undated)."
    },
    {
     "from": 1951,
     "to": 1965,
-    "cows": 35,
+    "cows": null,
     "status": "assumption",
-    "note": "Last families give up their cows; pasture shrinks 200 to about 140 ha (S85)."
+    "note": "Last families give up their cows; pasture shrinks 200 to about 140 ha (S85). Number falls; no count found."
    },
    {
     "from": 1966,
     "to": 2002,
-    "cows": 12,
+    "cows": 30,
     "status": "assumption",
     "note": "Small herd: cows at Balme in these years are a GAP (assumption A4)."
    },
@@ -3095,7 +3068,94 @@
     "status": "documented",
     "note": "Abondance herd, 30 cows and 20 heifers, mid-June to early September (S85, S127). Held after 2026 [assumption]."
    }
-  ]
+  ],
+  "groups": [
+   {
+    "id": "col",
+    "centres": [
+     [
+      45,
+      40
+     ],
+     [
+      -45,
+      -135
+     ]
+    ],
+    "spread_m": 30,
+    "counts": [
+     15,
+     20,
+     8,
+     8,
+     10
+    ],
+    "mix": {
+     "spotted": 0.6,
+     "brown": 0.15,
+     "white_grey": 0.15,
+     "black": 0.1
+    },
+    "note": "Grazing at the col, where she plays (her pick 12-11: move the upper herd to the col): east of the pass marker 60 m away (about 2,210 m) and the flat shoulder north of the refuge 140 m away (about 2,190 m); both 40+ m from tracks, lifts and buildings. Cows do graze around the refuge in summer; exact spots are a design choice [assumption]."
+   },
+   {
+    "id": "lower_balme",
+    "centres": [
+     [
+      -1560,
+      600
+     ],
+     [
+      -1100,
+      420
+     ],
+     [
+      -700,
+      250
+     ]
+    ],
+    "spread_m": 70,
+    "counts": [
+     25,
+     40,
+     15,
+     6,
+     20
+    ],
+    "mix": {
+     "spotted": 0.6,
+     "brown": 0.15,
+     "white_grey": 0.15,
+     "black": 0.1
+    },
+    "note": "Around the Chalets de Balme sheds and the slope below."
+   },
+   {
+    "id": "catogne",
+    "centres": [
+     [
+      400,
+      -330
+     ]
+    ],
+    "spread_m": 70,
+    "counts": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ],
+    "mix": {
+     "brown": 0.4,
+     "white_grey": 0.35,
+     "spotted": 0.15,
+     "black": 0.1
+    },
+    "note": "Swiss alpage of Catogne, grazed since 1390 (S119). Same count every era [assumption]."
+   }
+  ],
+  "models": "Cows made with Meshy from Caitlin's photos; textures shrunk to 2K (her pick 12-11)."
  },
  "people": {
   "soldiers": {
@@ -3151,15 +3211,6 @@
    "path": "both"
   },
   {
-   "year": 1902,
-   "label": "The old French inn is gone, only its footing left",
-   "sources": [
-    "S112"
-   ],
-   "status": "assumption",
-   "path": "both"
-  },
-  {
    "year": 1939,
    "label": "Swiss soldiers guard the pass through the war",
    "sources": [
@@ -3182,6 +3233,16 @@
     "S408"
    ],
    "status": "measured",
+   "path": "both"
+  },
+  {
+   "year": 1960,
+   "label": "The second stone inn is gone (it is on Swiss maps to 1967, not on the 1968 one)",
+   "sources": [
+    "S424",
+    "S425"
+   ],
+   "status": "assumption",
    "path": "both"
   },
   {
@@ -3242,18 +3303,11 @@
   },
   {
    "year": 2032,
-   "label": "A possible future: one chairlift replaces three T-bars",
+   "label": "A possible future: one chairlift replaces three T-bars (planned, no date announced)",
    "sources": [
     "S116"
    ],
-   "status": "scenario",
-   "path": "both"
-  },
-  {
-   "year": 2045,
-   "label": "A possible future: another new chairlift",
-   "sources": [],
-   "status": "scenario",
+   "status": "assumption",
    "path": "both"
   }
  ]
