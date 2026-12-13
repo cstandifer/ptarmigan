@@ -247,6 +247,12 @@ const obstacleView = new URLSearchParams(location.search).has('obstacles') ? new
 ) : null;
 let obstacleViewAt = null;
 if (obstacleView) { obstacleView.renderOrder = 10; obstacleView.frustumCulled = false; scene.add(obstacleView); }
+// The check view's readout: where she stands and how far her feet are from the surface under her.
+const obstacleReadout = obstacleView ? document.createElement('div') : null;
+if (obstacleReadout) {
+  obstacleReadout.style.cssText = 'position:fixed;left:8px;top:120px;font:12px/1.5 monospace;background:#000a;color:#fff;padding:4px 6px;z-index:9;white-space:pre';
+  document.body.append(obstacleReadout);
+}
 
 // Ground-type check view: add ?ground to the address (web/src/ground-view.js). For checking the land-cover maps.
 const groundParam = new URLSearchParams(location.search).get('ground');
@@ -528,9 +534,15 @@ function frame() {
   groundDetail.group.visible = view.zoom() < 0.6;
   groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
   trailRocks.group.visible = groundDetail.group.visible;
+  if (obstacleReadout) {
+    const p = bird.mesh.position, st = bird.debugState(), u = obstacles.surfaceUnder(p.x, p.z);
+    const where = st.air ? `in the air (${st.air})` : u.surface > u.terrain + 0.03 ? (st.perched ? 'on a rock (landed)' : 'on a low stone') : 'on the ground';
+    obstacleReadout.textContent = `${where}\nfeet ${((p.y - u.terrain) * 100).toFixed(0)} cm above the terrain\nfeet to surface ${((p.y - u.surface) * 100).toFixed(1)} cm\ngreen walk · yellow hop · orange fly · red no`;
+  }
   if (obstacleView && (!obstacleViewAt || bird.mesh.position.distanceTo(obstacleViewAt) > 0.25)) {
     obstacleViewAt = bird.mesh.position.clone();
-    const { pos, col } = obstacles.debugPoints(obstacleViewAt.x, obstacleViewAt.z);
+    const st = bird.debugState();
+    const { pos, col } = obstacles.debugPoints(obstacleViewAt.x, obstacleViewAt.z, { feet: bird.mesh.position.y, perched: st.perched, hopReach: config.birdHopHeight, flyReach: config.birdFlyHeight });
     obstacleView.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     obstacleView.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
