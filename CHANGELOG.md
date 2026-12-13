@@ -2,6 +2,12 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-12-13
+- Everything merged into main for the Dec 14 final: paths and tracks by year with rocky treads and trail colours (branch `trails`), the sky with clouds and valley cloud banks (`sky`), Blender buildings, ski lifts, cows with bells and Indy the herding dog by year (`year-layers`), and the hen's hop, flight and glide with rocks judged at her feet (`jump-anim`). On-screen placeholders were replaced with sourced values and labelled assumptions on 2026-12-11 (`placeholders`).
+- Buildings block the bird (branch `building-walls`): walls stop her on foot and in flight, she can walk under the eaves, and she cannot land on roofs.
+- The year-layers track ribbons are switched off (`drawTracks: false` in `web/src/main.js`): the trails layer draws every path and track.
+- README rewritten for the final: what is built, what is not, how it works, how to run it, folders and credits.
+
 ## 2026-12-08
 - Summer birds (branch `bird-summer`): a hen (the player), a grey cock, a chick and a teen, made in Meshy AI from Caitlin's own photos, then rigged and animated in Blender (`world/source/bird/ptarmigan_game_birds.blend`, exports in `world/exports/bird/`). Hen: 14 clips (idle, walk, peck, freeze, fly, glide, flush, lay, settle/sit/stand on nest, alarm, lead away, turn back); cock: display; chick: 8 clips; teen: 10 clips. Chicks grow from 6.5 to 11 cm, then swap to the teen model, which grows to 20 cm (teen size is a guess).
 - `web/src/bird.js`: the new birds load only with review flags (`?bird=new`, `?anim=<clip>`, `?cock=show`, `?chicks=show`); the stand-in bird stays the default. `web/src/main.js`: birds take sun from one direction with soft shadows (sun split into a shadowed part and a fill light).

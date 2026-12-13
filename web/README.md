@@ -50,7 +50,7 @@ The scene opens on a wide view over Balme toward Mont Blanc, then glides down to
 | Top-left corner | The year and the bird's height above sea level |
 | "About this scene" (bottom left) | Drawer with what is real, this year's numbers and their status, history so far with sources, demo year controls and credits |
 
-Not drawn yet: snow, buildings. Paths and tracks are drawn from 2026-12-12 (`src/trails.js`). The old dark green treeline tint is retired (2026-12-02): it drew forest below a placeholder height, which disagreed with the maps. Its code stays in `terrain.js`, unused. The old stand-in versions were removed from the scene with the move to real ground.
+Not drawn by year: snow and glaciers. Paths and tracks are drawn from 2026-12-12 (`src/trails.js`); buildings, lifts, cows and Indy from the 2026-12-13 merge (`src/year-layers.js`, `src/indy.js`), and the sky (`src/sky.js`). The old dark green treeline tint is retired (2026-12-02): it drew forest below a placeholder height, which disagreed with the maps. Its code stays in `terrain.js`, unused. The old stand-in versions were removed from the scene with the move to real ground.
 
 ## Files
 
