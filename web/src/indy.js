@@ -206,7 +206,7 @@ export function createIndy({ heightAt, herds, solidsNear = () => [], onEvent = (
     dog.vel += (u - dog.vel) * Math.min(1, _dt * 6);
     const w = dog.vel;
     dog.legs = 0;
-    if (w < (stalking ? S.stalk * 0.6 : 0.15)) { if (current !== act.idle && current !== act.head_tilt) play('idle', 0.3); return; }
+    if (w < (stalking ? S.stalk * 0.6 : 0.15)) { if (!dog.turnStep && current !== act.idle && current !== act.head_tilt) play('idle', 0.3); return; }
     const lo = (g) => S[g] * (g === 'walk' && !stalking ? 0.2 : 0.6);
     let g = dog.gait;
     const ok = g && current === act[g] && w >= lo(g) && w <= S[g] * M && (g !== 'stalk' || stalking);
@@ -255,6 +255,7 @@ export function createIndy({ heightAt, herds, solidsNear = () => [], onEvent = (
     if (!dt) return; // paused or a slider jump: hold the pose
     _dt = dt;
     dog.clock += dt;
+    const h0 = dog.heading, x0 = dog.x, z0 = dog.z;
     // the hen: where she is and how fast she moves
     hen.x = henPos.x; hen.z = henPos.z; hen.air = henAirborne;
     if (hen.px !== null) hen.speed = hen.speed * 0.8 + 0.2 * (Math.hypot(hen.x - hen.px, hen.z - hen.pz) / dt);
@@ -398,6 +399,21 @@ export function createIndy({ heightAt, herds, solidsNear = () => [], onEvent = (
       }
     }
 
+    // turning on the spot steps his feet round instead of pivoting on planted paws (Caitlin 12-12: "he pivots on the
+    // ground when i run around him without moving his legs"): while he turns faster than ~0.35 rad/s and hardly moves,
+    // the walk plays at the speed his paws travel round (front paws ~0.3 m from his middle); it stops below 0.2 rad/s.
+    dog.turnW = (dog.turnW || 0) * 0.75 + 0.25 * Math.abs(angDiff(dog.heading, h0)) / dt;
+    const movedNow = Math.hypot(dog.x - x0, dog.z - z0) / dt;
+    const canStep = current !== act.crouch && current !== act.bark && current !== act.stalk;
+    if (movedNow < 0.15 && canStep && dog.turnW > (dog.turnStep ? 0.2 : 0.35)) {
+      dog.turnStep = true;
+      play('walk', 0.2);
+      act.walk.timeScale = Math.max(0.45, Math.min(1.2, 0.3 * dog.turnW / INDY.speed.walk));
+      dog.legs = 0;
+    } else if (dog.turnStep) {
+      dog.turnStep = false;
+      if (movedNow < 0.15 && current === act.walk) play('idle', 0.3);
+    }
     // he is only ever crouched while eyeing her from in front, facing her (Caitlin 12-12)
     if (current === act.crouch && !(dog.state === 'follow' && dog.eyeing && Math.abs(angDiff(toHen, dog.heading)) < 0.5)) play('idle', 0.3);
     // pose: on the ground, facing his heading, gently tilted with the slope
