@@ -259,6 +259,8 @@ Tree models (CC BY 4.0, credit required; modified for the scene: slimmed, rescal
 
 Shrub textures: ambientCG Leaf Set 024, Leaf Set 022 and Bark 005 (CC0 1.0; S290 to S292).
 
+Cowbell sounds (Pixabay Content License, no attribution required; credited anyway; made mono, looped and levelled for the scene, `world/audio/`): "Cow bells sound, mountain ambience" by mind_out_of_office (https://pixabay.com/sound-effects/nature-cow-bells-sound-mountain-ambience-298338/); "Cowbell in Switzerland" by seasonsriverside (https://pixabay.com/sound-effects/film-special-effects-cowbell-in-switzerland-%E9%AB%98%E6%B8%85%E5%AE%9E%E5%BD%95%E7%91%9E%E5%A3%AB-396941/).
+
 ### Privacy check (initial)
 - Runs locally and collects nothing: no personal data, no accounts, no tracking.
 - No real people appear; humans are shown only through traces.

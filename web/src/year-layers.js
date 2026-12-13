@@ -1593,5 +1593,5 @@ export async function createYearLayers({ url, terrain }) {
   }
 
   const setRocks = (fn) => { rocksNear = fn; for (const c of cowList) c.settled = false; };
-  return { group, update, solidsNear, setRocks, events: data.events.map((e) => ({ ...e, path: e.path || 'both' })), credits: data.credits };
+  return { group, update, solidsNear, setRocks, herds: herd.groups, events: data.events.map((e) => ({ ...e, path: e.path || 'both' })), credits: data.credits };
 }

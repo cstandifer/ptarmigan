@@ -21,6 +21,8 @@ import { createTreeHeights } from './tree-heights.js';
 import { createTreeClimb } from './tree-climb.js';
 import { createMapPick, YOU_RED } from './map-pick.js';
 import { createCameraGlide } from './camera-glide.js';
+import { createCowSound } from './cow-sound.js';
+import { createIndy } from './indy.js';
 import { createYearLayers } from './year-layers.js';
 
 const data = await loadData(config.dataUrl);
@@ -124,6 +126,12 @@ const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heig
 yearLayers.setRocks(groundDetail.rocksNear); // cows walk around rocks
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
+
+// Indy, Caitlin's herding dog, with the col herd (web/src/indy.js). A dog at Balme is an ASSUMPTION; his distances
+// and times are judgement. He watches the cows and may follow the hen a little way if she comes close.
+const indy = createIndy({ heightAt: terrain.heightAt, herds: yearLayers.herds, solidsNear: yearLayers.solidsNear });
+scene.add(indy.group);
+indy.setRocks(groundDetail.rocksNear);
 
 // Forest and scrub from the real maps of each driving year (web/src/vegetation.js). Placed once; the year only
 // changes how big each plant is drawn.
@@ -241,6 +249,8 @@ const wideView = {
   target: new THREE.Vector3(...config.wideView.target),
 };
 const view = createFollowCamera(window.innerWidth / window.innerHeight, wideView, terrain.heightAt);
+// Cowbells near the herds, louder as you get close, never loud; starts on the first key press or click.
+const cowSound = createCowSound({ camera: view.camera, herds: yearLayers.herds });
 
 // Opening shot: hold on the wide view, then glide down to the bird.
 // The clock waits until the camera has landed.
@@ -543,6 +553,8 @@ function frame() {
   // and a card from outside that window is cleared, so an old card never stays after a jump (2026-12-08).
   // Year layers (lifts, buildings, cows) move with the clock and add their own one-liners.
   yearLayers.update(year, playing ? dt : 0);
+  indy.update(playing ? dt : 0, bird.mesh.position, bird.airborne(), bird.heading());
+  cowSound.update(dt, scene);
   const recent = (e) => e.year <= year && year - e.year <= config.eventWindowYears;
   const passed = [...eventsFor(data, future), ...yearLayers.events]
     .sort((a, b) => a.year - b.year)
