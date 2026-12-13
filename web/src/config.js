@@ -82,7 +82,7 @@ export const config = {
     dotRadiusPx: [2.2, 3.5],
     edgeOnFade: [0.04, 0.15], // fade the line out where the ground is seen this close to edge on (0 edge on, 1 face on)
     colour: '#ece8da', // pale, so it reads over grass, rock and forest; the label carries the meaning
-    opacity: 0.6,      // faint: a marker on the ground, not a road
+    opacity: 0.42,      // faint: a marker on the ground, not a road
   },
 
   // Forest and scrub (web/src/vegetation*.js). Where plants grow comes from the maps in world/exports/vegetation/;
@@ -178,5 +178,41 @@ export const config = {
       growYears: 50,      // years from seedling to that height, growing steadily
       sinkM: 0.2,         // base sunk into the slope so no root floats
     },
+  },
+  // The sky, the clouds above and the sea of cloud below the col (web/src/sky.js). Look choices matched to Caitlin's
+  // own photos of the area (2026-12-12), not data, and the same in every year. Colours are as they appear on screen.
+  sky: {
+    zenith: '#1e6ae0',      // the deep blue straight up
+    horizon: '#9ec7f2',     // the pale blue at the horizon; also the haze colour on far slopes, so they meet seamlessly
+    sunColour: '#fff1dc',
+    cloudBaseM: 5200,       // height of the fair-weather clouds above, metres (drawn flat, seen from below)
+    cloudCover: 0.38,       // 0 clear to 1 overcast
+    windEast: 9,            // how the clouds drift, metres per second (east and south)
+    windSouth: -3,
+    seaOn: true,            // a cloud inversion in the valleys below the col...
+    inversion: 'banks',     // ...as a few banks of valley cloud ('banks', like Caitlin's gondola photo) or one flat sheet ('sheet')
+    banks: {
+      seed: 12,
+      count: 18,             // how many banks
+      nearestM: 1800,       // no bank closer to the col than this, metres...
+      reachM: 14000,        // ...or further than this
+      floorBelowM: 1600,    // banks sit only where the valley floor is lower than this, metres above sea level
+      spacingM: 1700,       // banks at least this far apart
+      radiusM: 1900,        // how far a bank spreads from its middle
+      depthM: 450,          // how deep a bank is, from the valley floor up
+      puffsPerBank: 110,
+      puffMinM: 180,        // puff sizes, metres
+      puffMaxM: 480,
+      under: 0.55,          // brightness of a bank's underside (grey)...
+      over: 1.15,           // ...and of its sunlit top (white, before tone mapping)
+      opacity: 0.42,
+    },
+    seaTopM: 1600,          // its top, metres above sea level: under the col (2,203 m), over Chamonix, Le Tour and Trient
+    seaShoreM: 220,         // how many metres below its top it turns from thin and ragged to solid, where it meets slopes
+    mistAboveM: 60,         // a thin, patchy mist this many metres above the cloud sea's top...
+    mistOpacity: 0.35,      // ...this see-through at most
+    seaShadow: '#a3b3c8',   // the blue-grey in the hollows of its top
+    seaSizeM: 160000,       // a square this wide, centred on the col, so it runs past the map's edges
+    seaWindShare: 0.3,      // it drifts slower than the clouds above
   },
 };

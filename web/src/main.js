@@ -24,6 +24,7 @@ import { createTreeHeights } from './tree-heights.js';
 import { createTreeClimb } from './tree-climb.js';
 import { createMapPick, YOU_RED } from './map-pick.js';
 import { createCameraGlide } from './camera-glide.js';
+import { createSky } from './sky.js';
 
 const data = await loadData(config.dataUrl);
 const meta = data.meta;
@@ -43,9 +44,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap; // with shadow.radius below for soft edges (Caitlin: "make the shadow softer")
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#a9c3e3');
-// Mountain haze. A look choice: thin near the bird, thicker toward the far peaks.
-scene.fog = new THREE.Fog('#a9c3e3', 4000, 70000);
+// The sky you see is drawn by web/src/sky.js (dome, clouds above, sea of cloud); this colour only shows if it fails.
+scene.background = new THREE.Color(config.sky.horizon);
+// Mountain haze. A look choice: thin near the bird, thicker toward the far peaks. Same colour as the sky's horizon.
+scene.fog = new THREE.Fog(config.sky.horizon, 4000, 70000);
 // Turned down in the PBR lighting test: the sky light below now does most of this job for the ground.
 // The bird and props are not PBR materials, so they still need some of it.
 scene.add(new THREE.HemisphereLight('#dfeaf7', '#5a5448', 0.3));
@@ -104,6 +106,18 @@ terrain.group.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = SKY
 // ?notiles draws the original whole meshes, for comparing.
 if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
 loading.hidden = true;
+
+// Sky, clouds above and the sea of cloud (web/src/sky.js). The cloud sea reads the ground heights over the whole map
+// (the far grid) to thin out where slopes rise into it.
+const far = (await (await fetch(`${config.heightsUrl}/info.json`)).json()).grids.find((g) => g.name.startsWith('far'));
+const farSize = far.cells * far.cell_m;
+const sky = createSky({
+  look: config.sky,
+  sunDir,
+  heightAt: terrain.heightAt,
+  groundBox: { minX: far.x_min_m, minZ: -far.y_max_m, sizeX: farSize, sizeZ: farSize },
+});
+scene.add(sky.group);
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
 const c = terrain.credits;
@@ -569,6 +583,7 @@ function frame() {
   });
   renderClock({ year, playing, first: meta.first_year, last: meta.last_year, today: meta.today_year, future });
 
+  sky.update(view.camera, timer.elapsedTime);
   renderer.render(scene, view.camera);
   requestAnimationFrame(frame);
 }
