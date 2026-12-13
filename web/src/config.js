@@ -21,8 +21,11 @@ export const config = {
   // the stand-in is drawn at 40 cm so it reads on screen.
   // Speeds are a game choice (faster than a real bird walks) so the slope can be crossed in a few minutes.
   birdLength: 0.4,
-  birdJumpHeight: 1.1, // flutter jump (Space): how high the feet rise, metres; lands on rocks up to ~1.2 m (obstacles.js)
-  birdJumpForward: 1.6, // flutter jump: forward speed in the air, metres per second
+  // Space: tap to hop, hold to fly a short way (bird.js). Game choices, tuned by feel (Caitlin, 2026-12-11).
+  birdHopHeight: 0.3,  // a tap: how high the feet rise, metres
+  birdFlyHeight: 1.2,  // holding: how high above the ground she flies, metres (tall fins, up to 2 m, still block)
+  birdFlySpeed: 5,     // holding: forward speed in flight, metres per second (more if she was running)
+  birdFlyTime: 3,      // holding: longest flight before she glides down, seconds
   birdRadius: 0.14, // how close the bird's middle comes to a rock it can't climb, metres (obstacles.js)
   birdWalkSpeed: 2.5,
   birdRunSpeed: 8,

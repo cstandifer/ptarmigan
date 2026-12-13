@@ -16,9 +16,12 @@
 import * as THREE from 'three';
 
 const CELL = 0.03;          // size of the grid squares, metres
-const STEP_UP = 0.4;        // the highest hop up (her pick B: "about 40 cm")
-const MAX_SLOPE_DEG = 35;   // rock steeper than this can't be walked up, only hopped or jumped (Caitlin 12-08: 45 -> 35
-                            // once the jump came in, so big boulders need the jump)
+const STEP_UP = 0.1;        // the highest step up when walking (her pick B was 40 cm; 2026-12-11 she asked for no walking
+                            // up rocks without a jump, so only pebbles and thin edges; Space hops or flies onto the rest)
+const MAX_SLOPE_DEG = 25;   // rock steeper than this can't be walked up, only hopped or jumped (Caitlin 12-08: 45 -> 35
+                            // once the jump came in, so big boulders need the jump; 12-11 35 -> 25 with her ok, once rock
+                            // is judged against her feet)
+const ON_ROCK_STEP = 0.15;  // on top of a rock she landed on, the biggest step up while walking over it
 const AIR_CLEAR = 0.1;      // in the air, the bird passes over rock up to this far above its feet (it lifts them)
 const LOOK_M = 0.5;         // how far ahead a climb is followed
 const NEAR_M = 3;           // rocks are looked up within this distance of the bird
@@ -142,39 +145,83 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
 
   // Where the bird's feet are at (x, z): the highest surface under its middle, so it sits on a stone it overlaps
   // rather than sinking into it.
-  const FOOT = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4) * birdRadius * 0.7, Math.sin((k * Math.PI) / 4) * birdRadius * 0.7]);
+  // Only close under her middle (3.5 cm): a wider ring let a rock beside her lift her, so she hovered off its side
+  // (Caitlin, 2026-12-11: "the bird is hovering off the side of this rock").
+  const FOOT = Array.from({ length: 4 }, (_, k) => [Math.cos((k * Math.PI) / 2) * birdRadius * 0.25, Math.sin((k * Math.PI) / 2) * birdRadius * 0.25]);
+  // A toe on a rock's lip lifts her at most FOOT_LIFT above the ground under her middle, so she never stands on a
+  // lip with her middle out over the drop (audit 2026-12-11: up to 28 cm of air under her middle).
+  const FOOT_LIFT = 0.02;
   function standAt(x, z) {
-    let y = surface(x, z);
+    const mid = surface(x, z);
+    let y = mid;
     for (const [ox, oz] of FOOT) y = Math.max(y, surface(x + ox, z + oz));
-    return y;
+    return Math.min(y, mid + FOOT_LIFT);
   }
 
   // Can the bird, feet at height `feet`, go one step to (x, z) heading along (dx, dz) (unit)?
   const RING = Array.from({ length: 16 }, (_, k) => [Math.cos((k * Math.PI) / 8) * birdRadius, Math.sin((k * Math.PI) / 8) * birdRadius]);
   const SAMPLE = 0.03, WINDOW = 0.09;
   // How far the highest spot under the bird's outline stands above a hop from its feet (0 or less: all in reach).
+  // Only rock can block her; bare ground never does, however steep (Caitlin, 2026-12-11: "She get's stuck on slopes
+  // now too. That can't be a thing."). Rock is judged against her feet, as weight and grip work: a slab lying level
+  // on a slope is level for her, however far its downhill edge stands above the ground below it (Caitlin, 2026-12-11:
+  // "this rock is level technically since the ground is sloped, yet I can't walk across it").
+  const rel = (px, pz) => surface(px, pz) - terrain.heightAt(px, pz);
+  // ...and never counts for more than its own height above the ground it sits on, so a pebble up a steep slope ahead
+  // of her is a pebble, not a wall (slope test 2026-12-11: a 4 cm stone 15 cm upslope stopped her dead).
+  const rockAbove = (px, pz, feet) => { const r = rel(px, pz); return r > 0.01 ? Math.min(surface(px, pz) - feet, r) : -Infinity; };
+  // Her outline plus points inside it, so a narrow spike of rock can't slip between the outline points under her
+  // middle (audit 2026-12-11).
+  const INNER = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4) * birdRadius * 0.5, Math.sin((k * Math.PI) / 4) * birdRadius * 0.5])];
+  function innerExcess(x, z, feet, reach) {
+    let e = -Infinity;
+    for (const [ox, oz] of INNER) e = Math.max(e, rockAbove(x + ox, z + oz, feet) - reach);
+    return e;
+  }
   function excess(x, z, feet, reach = STEP_UP) {
     let e = -Infinity;
-    for (const [ox, oz] of RING) e = Math.max(e, surface(x + ox, z + oz) - feet - reach);
+    for (const [ox, oz] of RING) e = Math.max(e, rockAbove(x + ox, z + oz, feet) - reach);
+    for (const [ox, oz] of INNER) e = Math.max(e, rockAbove(x + ox, z + oz, feet) - reach);
     return e;
   }
   // `wedged`: the bird already touches something out of reach (it stepped down beside a face, or a rock appeared
   // around it). Then any step that leaves less of it out of reach is allowed, so it can always get free.
   // `air`: the bird is in a jump, feet at `feet`; it may pass over anything up to AIR_CLEAR below them, no climbing.
-  function canGo(x, z, dx, dz, feet, wedged = 0, air = false) {
-    // Nothing beside or ahead may stand more than a hop above the feet.
-    const e = excess(x, z, feet, air ? AIR_CLEAR : STEP_UP);
-    if (wedged > 0) return e < wedged;
+  // Which way the rock that is out of reach lies from (x, z): the sum of the ring points standing too high.
+  function towardHigh(x, z, feet, reach) {
+    let vx = 0, vz = 0;
+    for (const [ox, oz] of RING) { const e = rockAbove(x + ox, z + oz, feet) - reach; if (e > 0) { vx += ox * e; vz += oz * e; } }
+    return [vx, vz];
+  }
+  function canGo(x, z, dx, dz, feet, wedged = 0, air = false, reach = air ? AIR_CLEAR : STEP_UP, from = null) {
+    // Nothing beside or ahead may stand more than a step above the feet.
+    const e = excess(x, z, feet, reach);
+    if (wedged > 0) {
+      // Getting free never means stepping up onto rock under her middle that is out of reach (audit 2026-12-11: the
+      // escape let her climb onto the lower part of a boulder beside a taller part). Rock already under her middle
+      // (she just stepped off a lip) may stay there while she moves away from it, or she stalls at every edge.
+      if (from) {
+        const ie = innerExcess(x, z, feet, reach); if (ie > 0 && ie > innerExcess(from[0], from[1], feet, reach) + 1e-3) return false;
+        const st = standAt(x, z); if (st - feet > reach && st > standAt(from[0], from[1]) + 1e-3) return false; // never stand higher out of reach
+      }
+      if (e < wedged) return true;
+      // Also free to move along or away from the rock touching her, never toward it (audit 2026-12-11: stepping
+      // down beside a rock she stuck, because every step along it raised the overlap a few millimetres).
+      if (!from) return false;
+      const [vx, vz] = towardHigh(from[0], from[1], feet, reach);
+      return vx * (x - from[0]) + vz * (z - from[1]) <= 0;
+    }
     if (e > 0) return false;
     if (air) return true;
     // Ahead of the front edge, follow the surface until it turns gentle: that rise is the hop.
     const fx = x + dx * birdRadius, fz = z + dz * birdRadius;
     // Steepness is read over WINDOW (two samples), so one flat grid square on a steep face doesn't count as a ledge.
-    const hs = [surface(fx, fz)];
-    for (let d = SAMPLE; d <= LOOK_M + WINDOW; d += SAMPLE) hs.push(surface(fx + dx * d, fz + dz * d));
+    const hs = [], onRock = [], rels = [];
+    for (let d = 0; d <= LOOK_M + WINDOW + 1e-9; d += SAMPLE) { const px = fx + dx * d, pz = fz + dz * d; hs.push(surface(px, pz)); const r = rel(px, pz); rels.push(r); onRock.push(r > 0.01); }
     const span = Math.round(WINDOW / SAMPLE);
     for (let k = 0; k + span < hs.length; k++) {
-      if (hs[k] - feet > STEP_UP) return false;
+      if (!onRock[k]) return true;                    // back on bare ground: the ground never blocks
+      if (Math.min(hs[k] - feet, rels[k]) > reach) return false;
       if (hs[k + span] - hs[k] <= MAX_RISE * WINDOW) return true; // gentle (or going down) from here: reachable
     }
     return false;
@@ -188,8 +235,18 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
     },
     // Move from (x, z) by (dx, dz), stopping where the way up is too high and sliding along. Returns [x, z].
     // airFeet: the height of the bird's feet while it is in a jump (bird.js), or undefined on the ground.
-    move(x, z, dx, dz, airFeet) {
+    // walkCeil: on foot, the highest she may stand above the terrain (bird.js: 25 cm, or just above the rock she last
+    // landed on), so she can't walk up a boulder's side however gentle; the jump gets her up there.
+    // perched: she hopped or flew onto the rock she is on. Then she walks freely over its top (steps up to
+    // ON_ROCK_STEP); otherwise, from the ground, she can never walk onto rock more than STEP_UP above the terrain,
+    // however gently it slopes (Caitlin, 2026-12-11: "this isnt a rock the bird should be able to get on without a hop").
+    move(x, z, dx, dz, airFeet, perched = false) {
       const air = airFeet !== undefined;
+      const reach = air ? AIR_CLEAR : perched ? ON_ROCK_STEP : STEP_UP;
+      // (The old rule "never onto rock more than 10 cm above the ground" is gone: rock is walkable when no edge is more
+      // than STEP_UP above her feet and it climbs no steeper than MAX_SLOPE_DEG, so boulders with steep sides still
+      // need a hop, and a slab level with her feet doesn't.)
+      const tooHigh = () => false;
       refresh(x, z);
       const len = Math.hypot(dx, dz);
       if (len < 1e-9) return [x, z];
@@ -198,8 +255,8 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
       const feetHere = () => (air ? airFeet : standAt(x, z));
       let feet = feetHere();
       for (let s = 0; s < steps; s++) {
-        const wedged = Math.max(0, excess(x, z, feet, air ? AIR_CLEAR : STEP_UP));
-        if (canGo(x + sx, z + sz, ux, uz, feet, wedged, air)) { x += sx; z += sz; feet = feetHere(); continue; }
+        const wedged = Math.max(0, excess(x, z, feet, reach));
+        if (canGo(x + sx, z + sz, ux, uz, feet, wedged, air, reach, [x, z]) && !tooHigh(x + sx, z + sz)) { x += sx; z += sz; feet = feetHere(); continue; }
         // Blocked: try turning the step a little, then more, to either side, shortened as it turns, so the bird
         // slides along the stone's edge instead of sticking to it.
         let moved = false;
@@ -208,7 +265,7 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
           for (const side of [1, -1]) {
             const rx = ux * c - uz * sn * side, rz = ux * sn * side + uz * c;
             const tx = sx * c - sz * sn * side, tz = sx * sn * side + sz * c;
-            if (canGo(x + tx * c, z + tz * c, rx, rz, feet, wedged, air)) { x += tx * c; z += tz * c; moved = true; break; }
+            if (canGo(x + tx * c, z + tz * c, rx, rz, feet, wedged, air, reach, [x, z]) && !tooHigh(x + tx * c, z + tz * c)) { x += tx * c; z += tz * c; moved = true; break; }
           }
           if (moved) break;
         }
@@ -217,23 +274,45 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
       }
       return [x, z];
     },
-    // The ?obstacles check view: dots on a 4 cm grid around (x, z), wherever rock stands above the terrain.
-    // Red: more than a hop above the bird's feet (out of reach from here); yellow: rock it can reach or stands on.
-    debugPoints(x, z, radius = 2.5, step = 0.04) {
+    // The ?obstacles check view: dots on a 4 cm grid around (x, z) wherever rock stands above the terrain, coloured
+    // by what she can do from where she stands now (feet height `feet`, `perched` as in move):
+    // green walk onto it, yellow hop (up to hopReach), orange fly (up to flyReach), red out of reach.
+    debugPoints(x, z, { feet = null, perched = false, hopReach = 0.3, flyReach = 1.2 } = {}, radius = 2.5, step = 0.04) {
       refresh(x, z);
-      const feet = standAt(x, z);
+      if (feet === null) feet = standAt(x, z);
       const pos = [], col = [];
       for (let pz = z - radius; pz <= z + radius; pz += step) {
         for (let px = x - radius; px <= x + radius; px += step) {
           const ground = terrain.heightAt(px, pz);
           const t = surface(px, pz);
           if (t <= ground + 0.01) continue;
-          const high = t - feet > STEP_UP;
+          const up = Math.min(t - feet, t - ground);
+          const walk = up <= (perched ? ON_ROCK_STEP : STEP_UP);
+          const c = walk ? [0.2, 0.85, 0.3] : up <= hopReach ? [1, 0.85, 0.1] : up <= flyReach ? [1, 0.5, 0.1] : [1, 0.1, 0.1];
           pos.push(px, t + 0.01, pz);
-          col.push(1, high ? 0.1 : 0.85, 0.1);
+          col.push(...c);
         }
       }
       return { pos, col };
     },
+    // For the auto-flap (bird.js): how far the highest rock in a short strip ahead of her stands above `feet`
+    // (from her middle out to a quarter metre past her front edge, a little wider than her, so a stone at her shoulder
+    // that slows her counts too).
+    // Returns { rise: above her feet, height: above the terrain at that spot }.
+    riseAhead(x, z, dx, dz, feet) {
+      refresh(x, z);
+      let rise = -Infinity, height = -Infinity;
+      for (let d = 0; d <= birdRadius + 0.25; d += 0.03) {
+        for (const side of [-1.1, -0.55, 0, 0.55, 1.1]) {
+          const px = x + dx * d - dz * side * birdRadius, pz = z + dz * d + dx * side * birdRadius;
+          const t = surface(px, pz);
+          const h = t - terrain.heightAt(px, pz);
+          if (h > 0.01) { rise = Math.max(rise, Math.min(t - feet, h)); height = Math.max(height, h); }
+        }
+      }
+      return { rise, height };
+    },
+    // For the check view's readout: the surface under her middle and the plain terrain there.
+    surfaceUnder(x, z) { refresh(x, z); return { surface: surface(x, z), terrain: terrain.heightAt(x, z) }; },
   };
 }

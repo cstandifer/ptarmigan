@@ -26,7 +26,9 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
   // walking bob and small bumps in the ground don't shake the view (Caitlin, 2026-11-29).
   const heightEase = 2.5;
   let smoothY = null;
-  const groundUnder = (bird) => (groundAt ? groundAt(bird.position.x, bird.position.z) : bird.position.y);
+  // In the air the camera rises a little with her (70% of her height above the ground), through the same smoothing,
+  // so a flight stays in view without the walk bob coming back (Caitlin, 2026-12-11: "yes to camera").
+  const groundUnder = (bird) => (groundAt ? groundAt(bird.position.x, bird.position.z) + 0.7 * (bird.userData.airLift || 0) : bird.position.y);
 
   let zoom = 1;        // start wide, for the opening shot
   let zoomGoal = 1;
@@ -34,7 +36,11 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
   function update(bird, heading, dt) {
     zoom += (zoomGoal - zoom) * (1 - Math.exp(-zoomEase * dt));
     const ground = groundUnder(bird);
-    smoothY = smoothY === null ? ground : smoothY + (ground - smoothY) * (1 - Math.exp(-heightEase * dt));
+    // Small bumps are smoothed away; a big gap (running or gliding down a steep slope) is caught up quickly, so she
+    // never drops out of the bottom of the view (Caitlin, 2026-12-11: "sometimes she disappears").
+    const gap = smoothY === null ? 0 : Math.abs(ground - smoothY);
+    const rate = heightEase + 25 * Math.max(0, gap - 0.3);
+    smoothY = smoothY === null ? ground : smoothY + (ground - smoothY) * (1 - Math.exp(-rate * dt));
 
     wanted.set(
       bird.position.x - Math.sin(heading) * behind,

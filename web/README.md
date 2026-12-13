@@ -25,7 +25,7 @@ Needs an internet connection each time it loads (Three.js and its Draco decoder 
 | Down / S | Walk back |
 | Left, Right / A, D | Turn |
 | Shift | Run |
-| Space | Flutter jump: up onto rocks up to about 1.2 m (lower rocks, up to 40 cm, it hops onto by walking) |
+| Space | Tap: a small hop (about 30 cm). Hold: a short flight, about 1.2 m up for up to 3 s, then she glides down. Walking only steps over pebbles and edges under 10 cm |
 | M or "Map" | Open the map to pick where the bird goes (explore mode only, see "The map" below) |
 | In the map: click, or arrows then Enter | Drop the bird on that spot. Shift with an arrow takes bigger steps |
 | In the map: Escape or M | Close the map without moving |
