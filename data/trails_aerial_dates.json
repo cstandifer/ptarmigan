@@ -1,0 +1,1553 @@
+{
+"what": "Measured contrast of each high vehicle track (above 1,500 m) on dated aerial photos, and the class it was given. Key: start x,y,end x,y in metres from the pass (x east, y north), from human_features_today.geojson. Contrast: median grey levels by which the track centre is brighter than the ground 9 m either side; 15 or more counts as visible; null = not measurable (no photo, snow or shade). Measured 2026-12-12 in the Claude app's browser on swisstopo WMS ch.swisstopo.swissimage-product (TIME 1970, 2023) and IGN data.geopf.fr wms-r ORTHOIMAGERY.ORTHOPHOTOS.1950-1965, .1965-1980, ORTHOPHOTOS2000-2005, at 2.5 m per pixel in EPSG:3857. Classes follow the rules in data/scripts/build_trails.py (review 2026-12-12: 'seen in 1970' needs every 1970 photo that covers the track).",
+"tracks": {
+"-1333.4,-187.0,-1120.4,-457.5": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 5,
+"ch1970": 41,
+"fr1970": 56,
+"fr2004": 66,
+"ch2023": null
+},
+"samples": 115
+},
+"-1530.2,-1688.1,-1567.0,-1626.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 8,
+"ch1970": -1,
+"fr1970": -3,
+"fr2004": 39,
+"ch2023": null
+},
+"samples": 10
+},
+"-11.3,-649.7,17.2,-656.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": -14,
+"fr1970": 1,
+"fr2004": 47,
+"ch2023": null
+},
+"samples": 6
+},
+"-1368.6,-187.6,-1458.7,-156.5": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 4,
+"ch1970": 43,
+"fr1970": 61,
+"fr2004": 73,
+"ch2023": null
+},
+"samples": 15
+},
+"-1458.7,-156.5,-1515.5,-52.4": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 34,
+"ch1970": 46,
+"fr1970": 69,
+"fr2004": 87,
+"ch2023": null
+},
+"samples": 16
+},
+"-1671.5,599.5,-1057.0,1025.1": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 33,
+"fr1970": 10,
+"fr2004": 30,
+"ch2023": 31
+},
+"samples": 209
+},
+"-1401.3,-512.3,-1633.4,-463.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 7,
+"ch1970": 3,
+"fr1970": 6,
+"fr2004": 57,
+"ch2023": null
+},
+"samples": 52
+},
+"-1029.1,-1158.9,-963.8,-1133.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": -11,
+"fr1970": 9,
+"fr2004": 84,
+"ch2023": null
+},
+"samples": 11
+},
+"-963.8,-1133.4,-642.1,-907.9": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 4,
+"ch1970": 28,
+"fr1970": 30,
+"fr2004": 38,
+"ch2023": null
+},
+"samples": 59
+},
+"-171.4,-237.5,61.2,-431.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": 2,
+"fr1970": 0,
+"fr2004": 64,
+"ch2023": 72
+},
+"samples": 78
+},
+"-1769.2,-2193.7,-2424.4,-1902.0": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 11,
+"ch1970": 2,
+"fr1970": -1,
+"fr2004": 22,
+"ch2023": null
+},
+"samples": 276
+},
+"-3315.3,-5252.4,-2094.4,-6307.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 4,
+"ch1970": null,
+"fr1970": 9,
+"fr2004": 41,
+"ch2023": null
+},
+"samples": 434
+},
+"-1820.2,673.1,-1843.5,718.1": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 9,
+"ch1970": 54,
+"fr1970": 52,
+"fr2004": 104,
+"ch2023": null
+},
+"samples": 9
+},
+"-1282.3,1853.7,-964.4,2302.8": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 21,
+"fr1970": 0,
+"fr2004": 21,
+"ch2023": -1
+},
+"samples": 166
+},
+"-1026.0,-505.1,-1022.8,-520.5": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 42,
+"ch1970": 34,
+"fr1970": 70,
+"fr2004": 21,
+"ch2023": null
+},
+"samples": 3
+},
+"-1116.8,-247.3,-1314.9,-132.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 6,
+"ch1970": 5,
+"fr1970": 8,
+"fr2004": 54,
+"ch2023": null
+},
+"samples": 37
+},
+"-588.3,1.9,-599.0,-3.2": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-642.1,-907.9,-633.9,-901.6": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1110.7,-457.1,-1026.0,-505.1": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 5,
+"ch1970": 29,
+"fr1970": 42,
+"fr2004": 30,
+"ch2023": null
+},
+"samples": 24
+},
+"-685.5,-27.0,-700.2,-32.4": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1022.8,-520.5,-970.2,-619.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -1,
+"ch1970": -2,
+"fr1970": -10,
+"fr2004": 34,
+"ch2023": null
+},
+"samples": 21
+},
+"-633.9,-901.6,-30.7,-639.3": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 1,
+"ch1970": 26,
+"fr1970": 22,
+"fr2004": 26,
+"ch2023": null
+},
+"samples": 104
+},
+"-700.2,-32.4,-894.6,-60.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 0,
+"fr1970": 3,
+"fr2004": 81,
+"ch2023": null
+},
+"samples": 31
+},
+"-970.2,-619.7,-958.2,-644.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 4,
+"ch1970": 7,
+"fr1970": 8,
+"fr2004": 96,
+"ch2023": null
+},
+"samples": 6
+},
+"-918.6,-1096.5,-927.7,-1159.6": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 7,
+"ch1970": -1,
+"fr1970": -6,
+"fr2004": 40,
+"ch2023": null
+},
+"samples": 12
+},
+"-359.7,25.6,-374.0,26.1": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -17,
+"ch1970": -8,
+"fr1970": -10,
+"fr2004": -4,
+"ch2023": 69
+},
+"samples": 3
+},
+"-599.0,-3.2,-685.5,-27.0": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 54,
+"ch1970": 21,
+"fr1970": 12,
+"fr2004": 55,
+"ch2023": 61
+},
+"samples": 15
+},
+"-1120.4,-457.5,-1110.7,-457.1": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1104.7,-250.1,-1116.8,-247.3": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-907.1,-68.3,-1104.7,-250.1": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -5,
+"ch1970": -1,
+"fr1970": -2,
+"fr2004": 78,
+"ch2023": null
+},
+"samples": 41
+},
+"-958.2,-644.4,-1045.6,-975.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 2,
+"ch1970": 7,
+"fr1970": 23,
+"fr2004": 87,
+"ch2023": null
+},
+"samples": 53
+},
+"-894.6,-60.5,-907.1,-68.3": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1655.1,-1999.2,-1685.8,-1949.1": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -7,
+"ch1970": -4,
+"fr1970": -6,
+"fr2004": 29,
+"ch2023": null
+},
+"samples": 13
+},
+"-374.0,26.1,-588.3,1.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 0,
+"fr1970": 3,
+"fr2004": 61,
+"ch2023": 68
+},
+"samples": 39
+},
+"-1843.5,718.1,-1855.8,811.5": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 16,
+"ch1970": 35,
+"fr1970": 56,
+"fr2004": 66,
+"ch2023": null
+},
+"samples": 13
+},
+"-1381.6,1901.8,-1282.3,1853.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 5,
+"ch1970": 6,
+"fr1970": -3,
+"fr2004": 40,
+"ch2023": 49
+},
+"samples": 22
+},
+"-1905.6,797.5,-1836.2,942.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 6,
+"ch1970": 18,
+"fr1970": 1,
+"fr2004": 70,
+"ch2023": null
+},
+"samples": 24
+},
+"-856.4,356.1,-595.0,479.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 0,
+"fr1970": 1,
+"fr2004": -1,
+"ch2023": 27
+},
+"samples": 68
+},
+"-1650.1,1295.4,-1247.8,1520.6": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 0,
+"ch1970": 3,
+"fr1970": 0,
+"fr2004": 12,
+"ch2023": -14
+},
+"samples": 111
+},
+"-1515.5,-52.4,-1671.5,599.5": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 3,
+"ch1970": 24,
+"fr1970": 45,
+"fr2004": 64,
+"ch2023": null
+},
+"samples": 126
+},
+"2734.3,657.8,2810.9,670.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -14,
+"ch1970": 2,
+"fr1970": null,
+"fr2004": null,
+"ch2023": 51
+},
+"samples": 12
+},
+"2734.3,657.8,2631.1,716.6": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 21,
+"ch1970": 41,
+"fr1970": null,
+"fr2004": null,
+"ch2023": 70
+},
+"samples": 21
+},
+"61.2,-431.9,-12.2,-32.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 5,
+"fr1970": 26,
+"fr2004": 51,
+"ch2023": 60
+},
+"samples": 68
+},
+"2502.1,810.8,2604.1,782.8": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 7,
+"ch1970": 19,
+"fr1970": null,
+"fr2004": null,
+"ch2023": 14
+},
+"samples": 16
+},
+"-990.2,143.2,-865.3,346.7": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 20,
+"ch1970": 8,
+"fr1970": 6,
+"fr2004": 15,
+"ch2023": null
+},
+"samples": 35
+},
+"-1368.6,-187.6,-1335.4,-158.9": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 2,
+"ch1970": 5,
+"fr1970": 4,
+"fr2004": 5,
+"ch2023": null
+},
+"samples": 7
+},
+"-1104.7,-250.1,-990.2,143.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -3,
+"ch1970": 1,
+"fr1970": 2,
+"fr2004": 15,
+"ch2023": null
+},
+"samples": 84
+},
+"-963.8,-1133.4,-922.3,-1135.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 12,
+"ch1970": 11,
+"fr1970": 23,
+"fr2004": 19,
+"ch2023": null
+},
+"samples": 6
+},
+"-920.7,-1129.7,-902.6,-1169.6": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 16,
+"ch1970": -5,
+"fr1970": 0,
+"fr2004": 9,
+"ch2023": null
+},
+"samples": 8
+},
+"-935.9,-1214.2,-902.6,-1169.6": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 5,
+"ch1970": -9,
+"fr1970": -5,
+"fr2004": 48,
+"ch2023": null
+},
+"samples": 10
+},
+"-1598.6,318.2,-1616.2,415.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -4,
+"ch1970": 2,
+"fr1970": 49,
+"fr2004": 42,
+"ch2023": null
+},
+"samples": 17
+},
+"17.7,-628.4,61.2,-431.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": 2,
+"fr1970": 22,
+"fr2004": 45,
+"ch2023": null
+},
+"samples": 34
+},
+"-1965.5,534.8,-1905.6,797.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": 3,
+"fr1970": -3,
+"fr2004": 33,
+"ch2023": null
+},
+"samples": 40
+},
+"-1713.5,-2063.8,-1745.0,-2157.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -1,
+"ch1970": 19,
+"fr1970": -6,
+"fr2004": 20,
+"ch2023": null
+},
+"samples": 23
+},
+"-12.2,-32.7,-11.6,-28.2": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"2631.1,716.6,2598.1,726.7": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": -1,
+"ch1970": 46,
+"fr1970": null,
+"fr2004": null,
+"ch2023": 22
+},
+"samples": 6
+},
+"-1762.8,-2319.4,-1780.4,-2330.6": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 5,
+"ch1970": null,
+"fr1970": -2,
+"fr2004": -23,
+"ch2023": null
+},
+"samples": 3
+},
+"-1094.6,-1259.8,-1147.2,-1346.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 3,
+"ch1970": -2,
+"fr1970": -10,
+"fr2004": -9,
+"ch2023": null
+},
+"samples": 13
+},
+"-11.6,-28.2,-6.7,9.8": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": 7,
+"fr1970": 17,
+"fr2004": 20,
+"ch2023": 24
+},
+"samples": 5
+},
+"-1049.5,-1142.5,-1094.6,-1259.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -4,
+"ch1970": 9,
+"fr1970": 15,
+"fr2004": 2,
+"ch2023": null
+},
+"samples": 21
+},
+"2604.1,782.8,2641.7,792.0": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -1,
+"ch1970": 12,
+"fr1970": null,
+"fr2004": null,
+"ch2023": 24
+},
+"samples": 5
+},
+"-856.4,356.1,-865.3,346.7": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1333.4,-187.0,-1368.6,-187.6": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 6,
+"ch1970": 39,
+"fr1970": 61,
+"fr2004": 59,
+"ch2023": null
+},
+"samples": 6
+},
+"-1319.2,-132.5,-1335.4,-158.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": 1,
+"fr1970": 5,
+"fr2004": 37,
+"ch2023": null
+},
+"samples": 6
+},
+"-1335.4,-158.9,-1333.4,-187.0": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -3,
+"ch1970": -3,
+"fr1970": -5,
+"fr2004": 55,
+"ch2023": null
+},
+"samples": 5
+},
+"-359.7,25.6,-171.4,-237.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 0,
+"fr1970": 1,
+"fr2004": 59,
+"ch2023": 65
+},
+"samples": 57
+},
+"-1147.2,-1346.8,-1157.5,-1390.1": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -2,
+"ch1970": 8,
+"fr1970": 16,
+"fr2004": -14,
+"ch2023": null
+},
+"samples": 7
+},
+"-1353.2,-2404.0,-1783.3,-2646.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -3,
+"ch1970": null,
+"fr1970": -1,
+"fr2004": 5,
+"ch2023": null
+},
+"samples": 74
+},
+"-1613.6,424.0,-1597.4,487.8": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 17,
+"ch1970": 60,
+"fr1970": 61,
+"fr2004": 52,
+"ch2023": null
+},
+"samples": 11
+},
+"-1616.2,415.2,-1613.6,424.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1247.8,1520.6,-1169.3,1548.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 12,
+"ch1970": 7,
+"fr1970": -7,
+"fr2004": 12,
+"ch2023": 39
+},
+"samples": 14
+},
+"-1549.1,-203.5,-2183.9,-741.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 2,
+"ch1970": 0,
+"fr1970": 2,
+"fr2004": 7,
+"ch2023": null
+},
+"samples": 193
+},
+"-1588.2,1544.4,-1391.8,1751.4": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 17,
+"ch1970": -3,
+"fr1970": -6,
+"fr2004": 3,
+"ch2023": 1
+},
+"samples": 46
+},
+"-1385.6,1743.8,-1373.7,1718.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -7,
+"ch1970": 9,
+"fr1970": -9,
+"fr2004": 50,
+"ch2023": 62
+},
+"samples": 4
+},
+"-1227.4,1881.2,-533.3,1971.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": -1,
+"fr1970": -2,
+"fr2004": 1,
+"ch2023": 72
+},
+"samples": 113
+},
+"-521.3,1981.6,-243.5,2373.6": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 76
+},
+"-533.3,1971.7,-521.3,1981.6": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1314.9,-132.4,-1319.2,-132.5": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-52.6,-224.1,-12.0,-90.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 5,
+"ch1970": 2,
+"fr1970": 3,
+"fr2004": 8,
+"ch2023": 21
+},
+"samples": 23
+},
+"-1836.2,942.9,-1821.5,966.6": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 51,
+"ch1970": -10,
+"fr1970": 20,
+"fr2004": 31,
+"ch2023": null
+},
+"samples": 4
+},
+"-1855.8,811.5,-1905.6,797.5": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 4,
+"ch1970": 23,
+"fr1970": 10,
+"fr2004": 9,
+"ch2023": null
+},
+"samples": 8
+},
+"-1814.0,663.6,-1820.2,673.1": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1818.3,504.9,-1814.0,663.6": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": -2,
+"ch1970": 34,
+"fr1970": 47,
+"fr2004": 70,
+"ch2023": null
+},
+"samples": 33
+},
+"-1790.0,999.4,-1737.3,1084.2": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -9,
+"ch1970": 14,
+"fr1970": 10,
+"fr2004": 12,
+"ch2023": null
+},
+"samples": 16
+},
+"-1859.6,824.8,-1836.2,942.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": 3,
+"fr1970": -5,
+"fr2004": 17,
+"ch2023": null
+},
+"samples": 18
+},
+"2507.9,844.1,2510.9,845.7": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"2502.1,810.8,2498.4,811.2": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"2498.4,811.2,2507.9,844.1": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 3,
+"ch1970": 42,
+"fr1970": null,
+"fr2004": null,
+"ch2023": -13
+},
+"samples": 39
+},
+"2598.1,726.7,2593.9,733.4": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"2593.9,733.4,2503.0,809.1": {
+"class": 5,
+"why": "seen on every 1970 photo",
+"contrast": {
+"fr1952": 6,
+"ch1970": 31,
+"fr1970": null,
+"fr2004": null,
+"ch2023": -20
+},
+"samples": 16
+},
+"2503.0,809.1,2502.1,810.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1615.7,-472.6,-1630.5,-500.9": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 40,
+"ch1970": 37,
+"fr1970": 19,
+"fr2004": 9,
+"ch2023": null
+},
+"samples": 4
+},
+"-815.6,-731.9,-1045.6,-975.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 1,
+"ch1970": 0,
+"fr1970": 1,
+"fr2004": 38,
+"ch2023": null
+},
+"samples": 51
+},
+"-1050.0,-1080.7,-1049.5,-1142.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -7,
+"ch1970": -1,
+"fr1970": -3,
+"fr2004": 37,
+"ch2023": null
+},
+"samples": 10
+},
+"-1057.2,-1132.6,-1048.9,-1139.9": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -4,
+"ch1970": -6,
+"fr1970": -25,
+"fr2004": 6,
+"ch2023": null
+},
+"samples": 3
+},
+"-1111.4,-1206.3,-1049.0,-1119.1": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -1,
+"ch1970": 2,
+"fr1970": -3,
+"fr2004": -1,
+"ch2023": null
+},
+"samples": 17
+},
+"-1050.0,-1080.7,-1023.7,-1080.4": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -19,
+"ch1970": -4,
+"fr1970": 6,
+"fr2004": 5,
+"ch2023": null
+},
+"samples": 4
+},
+"-1157.5,-1390.1,-1162.2,-1391.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1162.2,-1391.0,-1168.5,-1387.3": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1112.2,-1366.7,-1147.2,-1346.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -1,
+"ch1970": -6,
+"fr1970": -1,
+"fr2004": 9,
+"ch2023": null
+},
+"samples": 5
+},
+"-859.1,-1117.3,-872.0,-1133.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-872.0,-1133.0,-893.9,-1158.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -8,
+"ch1970": 5,
+"fr1970": 15,
+"fr2004": 57,
+"ch2023": null
+},
+"samples": 4
+},
+"-893.9,-1158.2,-902.6,-1169.6": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -9,
+"ch1970": 6,
+"fr1970": 12,
+"fr2004": 47,
+"ch2023": null
+},
+"samples": 3
+},
+"19.3,-637.4,17.7,-628.4": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1585.1,-1579.8,-1567.0,-1626.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": -1,
+"fr1970": 0,
+"fr2004": 66,
+"ch2023": null
+},
+"samples": 7
+},
+"-1585.1,-1578.3,-1537.8,-1490.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 3,
+"ch1970": -4,
+"fr1970": -4,
+"fr2004": 58,
+"ch2023": null
+},
+"samples": 20
+},
+"-1348.1,-2401.8,-1353.2,-2404.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1348.1,-2401.8,-1322.6,-2361.5": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": -3,
+"ch1970": null,
+"fr1970": 2,
+"fr2004": -1,
+"ch2023": null
+},
+"samples": 9
+},
+"-1711.6,1461.2,-1584.4,1553.9": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 4,
+"ch1970": 9,
+"fr1970": -1,
+"fr2004": 12,
+"ch2023": -19
+},
+"samples": 26
+},
+"-1671.5,599.5,-1818.3,504.9": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -1,
+"ch1970": 24,
+"fr1970": 11,
+"fr2004": 40,
+"ch2023": null
+},
+"samples": 59
+},
+"-2014.0,481.4,-1965.5,534.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 8,
+"ch1970": -9,
+"fr1970": -7,
+"fr2004": -6,
+"ch2023": null
+},
+"samples": 11
+},
+"-1855.8,811.5,-1859.6,824.8": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-2168.4,343.8,-2014.0,481.4": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 24,
+"ch1970": -3,
+"fr1970": -9,
+"fr2004": -4,
+"ch2023": null
+},
+"samples": 29
+},
+"-1045.6,-975.2,-1050.0,-1080.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -8,
+"ch1970": -20,
+"fr1970": -21,
+"fr2004": 84,
+"ch2023": null
+},
+"samples": 16
+},
+"-1708.8,-1967.5,-1762.8,-2319.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 12,
+"ch1970": 2,
+"fr1970": 5,
+"fr2004": 41,
+"ch2023": null
+},
+"samples": 56
+},
+"-1549.9,-1826.5,-1592.8,-1892.3": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": 3,
+"fr1970": -6,
+"fr2004": 77,
+"ch2023": null
+},
+"samples": 26
+},
+"-1489.0,-1752.7,-1493.7,-1746.2": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 1
+},
+"-1432.6,-1651.5,-1443.5,-1684.0": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 5,
+"ch1970": 13,
+"fr1970": 40,
+"fr2004": 97,
+"ch2023": null
+},
+"samples": 5
+},
+"-1747.6,-2173.0,-1769.2,-2193.7": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": 2,
+"ch1970": -14,
+"fr1970": -36,
+"fr2004": 6,
+"ch2023": null
+},
+"samples": 4
+},
+"-1745.0,-2157.2,-1747.6,-2173.0": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1685.8,-1949.1,-1708.8,-1967.5": {
+"class": 4,
+"why": "seen 1952",
+"contrast": {
+"fr1952": 26,
+"ch1970": 1,
+"fr1970": 11,
+"fr2004": 29,
+"ch2023": null
+},
+"samples": 9
+},
+"-1592.8,-1892.3,-1651.3,-1950.8": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -5,
+"ch1970": -1,
+"fr1970": -3,
+"fr2004": 66,
+"ch2023": null
+},
+"samples": 30
+},
+"-1493.7,-1746.2,-1549.9,-1826.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -6,
+"ch1970": 3,
+"fr1970": 0,
+"fr2004": 82,
+"ch2023": null
+},
+"samples": 38
+},
+"-1443.5,-1684.0,-1489.0,-1752.7": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 3,
+"ch1970": 7,
+"fr1970": 11,
+"fr2004": 64,
+"ch2023": null
+},
+"samples": 25
+},
+"-1168.5,-1387.3,-1432.6,-1651.5": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": 0,
+"ch1970": 12,
+"fr1970": 19,
+"fr2004": 85,
+"ch2023": null
+},
+"samples": 102
+},
+"17.2,-656.7,19.3,-637.4": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -2,
+"ch1970": 1,
+"fr1970": -5,
+"fr2004": 71,
+"ch2023": null
+},
+"samples": 4
+},
+"-1037.5,-1149.5,-1029.1,-1158.9": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1049.5,-1142.5,-1037.5,-1149.5": {
+"class": 8,
+"why": "not visible on any photo",
+"contrast": {
+"fr1952": null,
+"ch1970": null,
+"fr1970": null,
+"fr2004": null,
+"ch2023": null
+},
+"samples": 2
+},
+"-1651.3,-1950.8,-1655.1,-1999.2": {
+"class": 6,
+"why": "first seen 2004 or 2023",
+"contrast": {
+"fr1952": -3,
+"ch1970": -6,
+"fr1970": -2,
+"fr2004": 74,
+"ch2023": null
+},
+"samples": 11
+}
+}
+}

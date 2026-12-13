@@ -58,7 +58,7 @@ function plantScale(settings, variant, groundM, r) {
 // denseBelowM: in scrub that no map shows (an assumption after the last map), species listed in
 // settings.denseOnlyBelowCap (green alder) are not drawn above this height (data.json scrub_timeline.caps); another
 // species is picked there instead.
-function scatter({ layers, layerName, settings, salt, heightAt, models, denseBelowM = Infinity }) {
+function scatter({ layers, layerName, settings, salt, heightAt, models, denseBelowM = Infinity, keepOut = null }) {
   const grid = layers.grids.core;
   const cells = Math.round((grid.cells * grid.cell_m) / settings.cellM);
   const out = {};
@@ -76,6 +76,7 @@ function scatter({ layers, layerName, settings, salt, heightAt, models, denseBel
         if (!side) continue;
         const numbers = layers.plantNumbers(layerName, side, x, z);
         if (!numbers[0] && !numbers[3]) continue; // in none of this side's maps and no assumption adds it: never drawn
+        if (keepOut && keepOut(x, z)) continue; // not on a path or track (trail-rocks.js keepOut, 2026-12-12)
 
         const ground = heightAt(x, z);
         let name = pickByShare(settings.species, hash(ix, iz, s + SALT.species));
@@ -266,7 +267,8 @@ function nearMeshes(band, uniforms, group, makeMaterial, presence) {
 // treeHeightFor(groundM, r): a full-grown tree's height in metres (tree-heights.js, from data.json).
 // climb: the young trees above today's forest after today (tree-climb.js), drawn as a third layer, or null.
 // scrubCaps: data.json scrub_timeline.caps, or null.
-export async function createVegetation({ layers, models, heightAt, settings, skyLight, treeHeightFor, climb = null, scrubCaps = null }) {
+// keepOut(x, z): true on a path or track, where no tree or shrub stands (trail-rocks.js), or null.
+export async function createVegetation({ layers, models, heightAt, settings, skyLight, treeHeightFor, climb = null, scrubCaps = null, keepOut = null }) {
   // Every plant material passes through here: the simple (Lambert) version, or the original with its sky light share.
   const makeMaterial = (material, skyStrength) => {
     if (settings.simpleLighting) return simpleMaterial(material, skyStrength);
@@ -282,7 +284,7 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
     const steps = layers.sides.map((side) => layers.tracks[layerName][side]);
     const t0 = performance.now();
     const denseBelowM = layerName === 'scrub' ? (scrubCaps?.alder_dense_max_m?.value ?? Infinity) : Infinity;
-    const plants = scatter({ layers, layerName, settings: layerSettings, salt, heightAt, models, denseBelowM });
+    const plants = scatter({ layers, layerName, settings: layerSettings, salt, heightAt, models, denseBelowM, keepOut });
     console.info(`${layerName}: placed in ${Math.round(performance.now() - t0)} ms`);
     const trackRules = layers.sides.map((side) => layers.rules[layerName][side]);
     return { layerName, layerSettings, plants, steps, presence: 'maps',
@@ -379,8 +381,71 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
     for (const m of slot.meshes) m.count = indices.length;
   }
 
+  // The forest trees standing within r metres of (x, z), each with how grown it is in a year (0 not there, up to 1),
+  // for the roots across paths (trail-rocks.js, 2026-12-12). Only the forest from the maps, not the young climbing trees.
+  function forestNear(x, z, r) {
+    const out = [];
+    const layer = layerSet.find((l) => l.layerName === 'forest');
+    if (!layer) return out;
+    for (const { list, bins } of layer.species) {
+      const b0x = Math.max(0, Math.floor((x - r - grid.x_min_m_from_pass) / BIN_M));
+      const b1x = Math.min(bins.n - 1, Math.floor((x + r - grid.x_min_m_from_pass) / BIN_M));
+      const b0z = Math.max(0, Math.floor((z - r + grid.y_max_m_from_pass) / BIN_M));
+      const b1z = Math.min(bins.n - 1, Math.floor((z + r + grid.y_max_m_from_pass) / BIN_M));
+      for (let bz = b0z; bz <= b1z; bz++) {
+        for (let bx = b0x; bx <= b1x; bx++) {
+          const b = bz * bins.n + bx;
+          for (let k = bins.starts[b]; k < bins.starts[b + 1]; k++) {
+            const i = bins.order[k];
+            if (Math.hypot(list.x[i] - x, list.z[i] - z) > r) continue;
+            const numbers = plantNumbers(list, i);
+            out.push({ x: list.x[i], z: list.z[i], grown: (year) => layers.presence('forest', numbers, year) });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // Where the forest stands, by year, as a small picture for the ground's shader (trails.js: forest paths are dark
+  // brown with needle litter, Caitlin 2026-12-13). One square per 20 m of the core box; red = the first year forest
+  // stands there, green = the last, both as (year - 1850) / 250; red 1 and green 0 where there is never forest.
+  // Read from the same maps and rules as the trees (layers.presence), every 10 years.
+  function forestYearsTexture() {
+    const N = Math.round((grid.cells * grid.cell_m) / 20);
+    const data = new Uint8Array(N * N * 4);
+    const enc = (y) => Math.max(0, Math.min(255, Math.round(((y - 1850) / 250) * 255)));
+    for (let iz = 0; iz < N; iz++) {
+      for (let ix = 0; ix < N; ix++) {
+        const x = grid.x_min_m_from_pass + (ix + 0.5) * 20, z = -grid.y_max_m_from_pass + (iz + 0.5) * 20;
+        let from = Infinity, to = -Infinity;
+        const side = layers.sideAt(x, z);
+        if (side) {
+          const numbers = layers.plantNumbers('forest', side, x, z);
+          if (numbers[0] || numbers[3]) {
+            for (let y = 1850; y <= 2100; y += 10) {
+              if (layers.presence('forest', numbers, y) > 0.33) { from = Math.min(from, y); to = Math.max(to, y + 10); }
+            }
+          }
+        }
+        const k = (iz * N + ix) * 4;
+        data[k] = isFinite(from) ? enc(from) : 255;
+        data[k + 1] = isFinite(from) ? enc(to) : 0;
+        data[k + 3] = 255;
+      }
+    }
+    const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+    t.colorSpace = THREE.NoColorSpace;
+    t.minFilter = t.magFilter = THREE.LinearFilter;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.needsUpdate = true;
+    return t;
+  }
+
   return {
     group,
+    forestNear,
+    forestYearsTexture,
     // Call every frame with the clock's year (a fraction is fine), the camera, and the chosen future's bit for the
     // young trees (climb.futureBit: 0 before today or with no future chosen).
     update(year, camera, futureBit = 0) {

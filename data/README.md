@@ -153,3 +153,10 @@ Raster values: year - 1850 when a cell's scrub is full grown (0 = there from 185
 | `area_ha`, `p95_m`, `removed_from_1982_ha`, `siegfried_added_ha` | Numbers for the About drawer |
 
 `validate_data.py` checks the status, year, words, sources, mask files, `area_ha` and `p95_m` (numbers), the year and band fields above, the credit, each caveat and `lost_forest_caveat`.
+
+## Trails (added 2026-12-12)
+Separate files, not fields in `data.json`. Each file says in its own `what` (or header) how it was made.
+- `trails.json`: path classes and their widths by year (keys `[year, bare, trodden, freshness, ruts]`), each with `status` and `evidence`. Edited by hand.
+- `trails_ways.json`, `trail_details.json`: written by `scripts/build_trails.py` (ways and their class; waymark and cairn positions).
+- `trails_aerial_dates.json` (high tracks, S449), `trails_foot_dates.json` (foot paths seen on the 1952 and 1970 aerials): our measurements on dated photos.
+- `trails_tmb_osm.txt` (TMB line, OpenStreetMap, ODbL, S452), `trails_border.json` (border points, swisstopo, S453): inputs to `build_trails.py`.

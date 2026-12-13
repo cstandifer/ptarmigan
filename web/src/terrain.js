@@ -7,6 +7,7 @@
 //   terrain_heights/  what the bird walks on: the same ground as height grids, read without raycasting
 
 import * as THREE from 'three';
+import { trailUniforms, TRAIL_GLSL } from './trails.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { NOISE_GLSL } from './ground-detail.js';
@@ -209,11 +210,12 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
     shader.uniforms.snowOn = stony.snowOn;
     shader.uniforms.coreSnowMap = stony.coreSnowMap;
     shader.uniforms.coreSnowFill = stony.coreSnowFill;
+    Object.assign(shader.uniforms, trailUniforms); // paths and tracks by year (trails.js)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vHeight;\nvarying vec2 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 worldPos = modelMatrix * vec4(transformed, 1.0);\nvHeight = worldPos.y;\nvGround = worldPos.xz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + (drawTreeline ? NOISE_GLSL : '') + '\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;\nuniform float bandOpacity;\nvarying vec2 vGround;\nuniform float treeline;\nuniform vec3 forestColor;\nuniform vec4 coreBox;' + (drawTreeline ? '\nuniform sampler2D stonyMap;\nuniform float stonyOn;\nuniform sampler2D rockColor0;\nuniform sampler2D rockColor1;\nuniform sampler2D rockColor2;\nuniform sampler2D rockNormal0;\nuniform sampler2D rockNormal1;\nuniform sampler2D rockNormal2;\nuniform vec3 layerStrike;\nuniform vec3 layerNormal;\nuniform float limeOn;\nuniform sampler2D snowMap;\nuniform sampler2D snowFill;\nuniform float snowOn;\nuniform sampler2D coreSnowMap;\nuniform sampler2D coreSnowFill;' : ''))
+      .replace('#include <common>', '#include <common>\n' + (drawTreeline ? NOISE_GLSL : '') + '\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;\nuniform float bandOpacity;\nvarying vec2 vGround;\nuniform float treeline;\nuniform vec3 forestColor;\nuniform vec4 coreBox;' + (drawTreeline ? '\nuniform sampler2D stonyMap;\nuniform float stonyOn;\nuniform sampler2D rockColor0;\nuniform sampler2D rockColor1;\nuniform sampler2D rockColor2;\nuniform sampler2D rockNormal0;\nuniform sampler2D rockNormal1;\nuniform sampler2D rockNormal2;\nuniform vec3 layerStrike;\nuniform vec3 layerNormal;\nuniform float limeOn;\nuniform sampler2D snowMap;\nuniform sampler2D snowFill;\nuniform float snowOn;\nuniform sampler2D coreSnowMap;\nuniform sampler2D coreSnowFill;' + TRAIL_GLSL : ''))
       .replace('#include <map_fragment>', `#include <map_fragment>
         ${drawTreeline ? `
         // Snow patches (see SNOW_MASK_VERSION): near the pass the kept snow (snowKeep) and the painted-out lower
@@ -243,6 +245,12 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
           vec3 toned = pow(sRgb * (newL / max(L, 1e-3)) * vec3(1.04, 1.0, 0.92), vec3(2.2));
           diffuseColor.rgb = mix(diffuseColor.rgb, toned, toneW);
         }
+        // Paths and tracks for this year (trails.js): where they are. The trodden edge (thinner, yellower turf) goes on
+        // here; the bare tread's own colour goes on after the close-range turf below, so the turf's green and its dark
+        // patches never tint the tread (2026-12-13, Caitlin: up close the paths looked grey and green, hers light brown).
+        float trPx = length(fwidth(vGround));
+        vec4 tr = trailAt(vGround, trPx);
+        if (tr.y > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.08, 0.98, 0.66), tr.y * 0.55);
         // Close-range turf (see TURF_RANGE_M).
         float turfNear = 1.0 - smoothstep(${(TURF_RANGE_M * 0.5).toFixed(1)}, ${TURF_RANGE_M.toFixed(1)}, distance(cameraPosition.xz, vGround));
         float turfH = 0.0;
@@ -374,6 +382,14 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
           diffuseColor.rgb = mix(diffuseColor.rgb, c, turfNear);
           // The turf bump is skipped where the ground is all stone (it would be multiplied by zero anyway).
           turfH = stony > 0.98 ? 0.0 : (gdFbm(tp * 6.0) * 0.7 + fine * 0.3) * (1.0 - stony) * (1.0 - snowKeep) * turfNear;
+        }
+        // The bare tread: colours from Caitlin's TMB photos (trails.js trailSurface): light warm brown, with dark soil,
+        // tan, rust and pale gravel patches; a dark cut bank at the lip where the path is sunk into the turf.
+        if (tr.x > 0.0 || tr.w > 0.0) {
+          vec3 dirtCol = trailSurface(vGround, tr.z, trPx);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dirtCol, tr.x * 0.98);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.085, 0.05), tr.w * 0.45 * (1.0 - smoothstep(0.2, 1.0, trPx)));
+          turfH *= 1.0 - tr.x;
         }` : ''}
         ${drawTreeline ? `
         if (treeline > 0.0) {
@@ -382,7 +398,7 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
           float forest = 1.0 - smoothstep(treeline + wander - 12.0, treeline + wander + 6.0, vHeight);
           float edgeDistance = min(min(vGround.x - coreBox.x, coreBox.y - vGround.x), min(vGround.y - coreBox.z, coreBox.w - vGround.y));
           forest *= smoothstep(0.0, ${TREELINE_EDGE_FADE_M.toFixed(1)}, edgeDistance);
-          diffuseColor.rgb = mix(diffuseColor.rgb, forestColor, forest * ${FOREST_STRENGTH.toFixed(2)});
+          diffuseColor.rgb = mix(diffuseColor.rgb, forestColor, forest * ${FOREST_STRENGTH.toFixed(2)} * (1.0 - tr.x)); // not on a path's bare tread
         }` : ''}
         if (bandLow > 0.0 && bandHigh > bandLow && bandOpacity > 0.0) {
           float inside = smoothstep(bandLow - 2.0, bandLow + 2.0, vHeight) * (1.0 - smoothstep(bandHigh - 2.0, bandHigh + 2.0, vHeight));

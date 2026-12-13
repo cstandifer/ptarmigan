@@ -9,9 +9,12 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
 import { createObstacles } from './obstacles.js';
 import { createGroundDetail } from './ground-detail.js';
+import { createTrails } from './trails.js';
+import { createTrailRocks } from './trail-rocks.js';
+import { createTrailDetails } from './trail-details.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
-import { renderPanel, renderClock, showEvent, hideEvent, shownEvent, clearHistory, renderVegetation, renderTimberline, renderClimb, renderClimbAbout, renderScrubAbout, renderForestAbout, fillMapLegend, limitLabel } from './hud.js';
+import { renderPanel, renderClock, showEvent, hideEvent, shownEvent, clearHistory, renderVegetation, renderTimberline, renderClimb, renderClimbAbout, renderScrubAbout, renderForestAbout, fillMapLegend, limitLabel, renderTrails } from './hud.js';
 import { loadVegetationLayers } from './vegetation-layers.js';
 import { loadPlantModels } from './plant-models.js';
 import { createVegetation } from './vegetation.js';
@@ -117,6 +120,14 @@ const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heig
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
 
+// Paths, tracks and worn ground by year (web/src/trails.js, data/trails.json). Until a path's date our grass covers it.
+const trails = await createTrails({ heightsUrl: config.heightsUrl, dataUrl: '../data/trails.json' });
+const trailDetails = await createTrailDetails({ terrain, url: '../data/trail_details.json' });
+scene.add(trailDetails.group);
+// Stones, slabs, big rocks, steps and roots along the paths, near the bird (web/src/trail-rocks.js, 2026-12-12).
+const trailRocks = createTrailRocks({ terrain, types: groundDetail.types, trails });
+scene.add(trailRocks.group);
+
 // Forest and scrub from the real maps of each driving year (web/src/vegetation.js). Placed once; the year only
 // changes how big each plant is drawn.
 const vegSettings = config.vegetation;
@@ -170,7 +181,10 @@ const vegetation = await createVegetation({
   treeHeightFor,
   climb,
   scrubCaps: data.scrub_timeline?.caps ?? null,
+  keepOut: trailRocks.keepOut, // no trees or shrubs standing in a path or track
 });
+trailRocks.setForest(vegetation.forestNear); // roots across paths beside forest trees
+trails.setForestYears(vegetation.forestYearsTexture()); // forest paths: dark brown soil and needle litter
 scene.add(vegetation.group);
 
 // The forest limit lines, after today on the chosen future (web/src/timberline.js): the FOEN projection on the
@@ -192,7 +206,10 @@ loading.hidden = true;
 console.info(`Vegetation ready in ${Math.round(performance.now() - vegStarted)} ms`, vegetation.counts());
 
 // Rocks block the bird; low ones it hops onto (web/src/obstacles.js). Add ?obstacles to see what blocks.
-const obstacles = createObstacles({ terrain, groundDetail, birdRadius: config.birdRadius });
+// The slabs, steps and big rocks on the paths block the bird too: their list is added to the ground's rocks here, so
+// obstacles.js itself is unchanged (trail-rocks.js rocksNear, same form).
+const rockSources = { ...groundDetail, rocksNear: (x, z, r) => [...groundDetail.rocksNear(x, z, r), ...trailRocks.rocksNear(x, z, r)] };
+const obstacles = createObstacles({ terrain, groundDetail: rockSources, birdRadius: config.birdRadius });
 bird.setObstacles(obstacles);
 const obstacleView = new URLSearchParams(location.search).has('obstacles') ? new THREE.Points(
   new THREE.BufferGeometry(),
@@ -389,7 +406,7 @@ window.addEventListener('resize', () => {
 });
 
 // Test handle: add ?debug to the address to reach the scene objects from the browser console. Not used otherwise.
-if (new URLSearchParams(location.search).has('debug')) window.ptarmigan = { scene, renderer, vegetation, timberline, climb, clock, view, bird, terrain, mapPick, glide, vegLayers };
+if (new URLSearchParams(location.search).has('debug')) window.ptarmigan = { trails, trailRocks, scene, renderer, vegetation, timberline, climb, clock, view, bird, terrain, mapPick, glide, vegLayers };
 
 // The text tag of each forest limit line shown, on the part of that line nearest the bird that is in view
 // (timberline.js picks it), with its status word (hud.js). It fades in with the line, quickly, so it is fully readable
@@ -478,6 +495,7 @@ function frame() {
   sun.position.copy(bird.mesh.position).addScaledVector(sunDir, 60);
   groundDetail.group.visible = view.zoom() < 0.6;
   groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
+  trailRocks.group.visible = groundDetail.group.visible;
   if (obstacleView && (!obstacleViewAt || bird.mesh.position.distanceTo(obstacleViewAt) > 0.25)) {
     obstacleViewAt = bird.mesh.position.clone();
     const { pos, col } = obstacles.debugPoints(obstacleViewAt.x, obstacleViewAt.z);
@@ -520,6 +538,10 @@ function frame() {
 
   const { year, future, playing } = clock.state;
   const values = valuesFor(year, future);
+  trails.update(year);
+  trailRocks.update(bird.mesh.position, year);
+  trailDetails.update(year);
+  renderTrails(year, trails.showing(year).filter((id) => id === 5 || id === 6 || id === 8).length);
   updateWorld(values);
   // Young trees only after today, on the chosen future.
   const youngFuture = climbFuture(year, future);

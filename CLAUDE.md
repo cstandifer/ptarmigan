@@ -47,6 +47,7 @@ The spike (Nov 23) is the one exception: run the `checker` only, so labels and p
 | environmental-scientist | Treeline, snow, glacier, temperature, judges environment findings | `research/reviews/environment-*.md` |
 | historian | Land use, trails, trade, tourism and refuge history; judges human-history findings | `research/reviews/history-*.md` |
 | forest-ecologist | Trees, scrub and the treeline at Balme, 1850 to 2100: species, edges, grazing versus warming, projections; judges forest findings | `research/reviews/forest-*.md` |
+| trail-expert | Paths, tracks, signage and bare ground at Balme, 1850 to 2100: routes, users by era and race lines, trail building and upkeep, waymarks and signs, widening and erosion; judges trail findings | `research/reviews/trails-*.md` |
 | data-scientist | Turns vetted facts into the shared data file | `data/data.json`, `data/methods.md` |
 | world-builder | Blender: terrain, scale, props, bird model | `world/` |
 | engine-developer | Three.js scene, movement, camera, year system, chapters | `web/` |

@@ -18,6 +18,7 @@
 // The materials are PBR (MeshStandardMaterial), so they take light from the sky environment and the sun in main.js.
 
 import * as THREE from 'three';
+import { trailUniforms, TRAIL_GLSL } from './trails.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { hash, noise2, loadGroundTypes } from './ground-types.js';
@@ -315,6 +316,19 @@ function plantMaterial(roughness, focus, fadeFrom, fadeTo, key, thinning = false
   m.onBeforeCompile = (shader) => {
     if (thinning) addGrassThinning(shader, focus);
     else addFade(shader, focus, fadeFrom, fadeTo);
+    // Paths and tracks of the shown year (trails.js): no plants on a bare tread; grass shorter and thinner on the
+    // trodden edge, flowers gone from it.
+    Object.assign(shader.uniforms, trailUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${TRAIL_GLSL}`)
+      .replace('#include <morphtarget_vertex>', `#ifdef USE_INSTANCING
+        {
+          vec3 trO = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+          vec4 tr = trailAt(trO.xz, 0.0);
+          transformed *= (1.0 - step(0.35, tr.x)) * ${thinning ? '(1.0 - 0.6 * tr.y)' : '(1.0 - step(0.2, tr.y))'};
+        }
+      #endif
+      #include <morphtarget_vertex>`);
     shader.fragmentShader = shader.fragmentShader.replace('normal *= faceDirection;', '');
   };
   m.customProgramCacheKey = () => key;
@@ -725,6 +739,15 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
     const wz = (noise2(x * 0.6, z * 0.6, 53) - 0.5) * 1.6 + (noise2(x * 2.1, z * 2.1, 54) - 0.5) * 0.6;
     return ground.maskAt(x + wx, z + wz) === 0;
   }
+  // Grass and flowers also grow on ground where today's tracks and paths were painted out (changes mask 1, Caitlin
+  // 2026-12-12: "our own grass to cover that"). Whether a path is there in the shown year is decided on the graphics
+  // card (trails.js), so the same plants step aside when the path arrives.
+  function growable(x, z) {
+    const wx = (noise2(x * 0.6, z * 0.6, 51) - 0.5) * 1.6 + (noise2(x * 2.1, z * 2.1, 52) - 0.5) * 0.6;
+    const wz = (noise2(x * 0.6, z * 0.6, 53) - 0.5) * 1.6 + (noise2(x * 2.1, z * 2.1, 54) - 0.5) * 0.6;
+    const m = ground.maskAt(x + wx, z + wz);
+    return m === 0 || m === 1;
+  }
   // How likely grass is at a spot: almost always where the photo is green, thinning out only toward rock and scree.
   const grassChance = (x, z) => THREE.MathUtils.smoothstep(grassiness(x, z), 0.04, 0.3) * (0.85 + 0.15 * noise2(x * 0.5, z * 0.5, 21));
 
@@ -778,7 +801,7 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
         const x = (ix + hash(ix, iz, 11)) * cell, z = (iz + hash(ix, iz, 12)) * cell;
         const rank = hash(ix, iz, 23);
         if (rank >= level) continue;
-        if (!untouched(x, z)) continue;
+        if (!growable(x, z)) continue;
         if (hash(ix, iz, 13) > grassChance(x, z)) continue;
         const shade = stoneShade(near, x, z);
         if (shade === 0) continue;
@@ -798,7 +821,7 @@ export async function createGroundDetail({ terrain, heightsUrl }) {
       for (let iz = Math.floor(z0 / fc); iz < Math.floor((z0 + TILE_M) / fc); iz++) {
         for (let ix = Math.floor(x0 / fc); ix < Math.floor((x0 + TILE_M) / fc); ix++) {
           const x = (ix + hash(ix, iz, 31)) * fc, z = (iz + hash(ix, iz, 32)) * fc;
-          if (!untouched(x, z)) continue;
+          if (!growable(x, z)) continue;
           const k = Math.floor(hash(ix, iz, 33) * flowerKinds.length);
           const drift = noise2(x * 0.15 + k * 17.3, z * 0.15, 41);
           const chance = THREE.MathUtils.smoothstep(drift, 0.5, 0.8) * 0.8 * grassChance(x, z) + 0.01 * grassChance(x, z);

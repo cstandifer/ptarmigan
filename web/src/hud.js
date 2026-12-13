@@ -191,6 +191,17 @@ export function renderVegetation(layers, year, today) {
   el('vegetation-key').innerHTML = html;
 }
 
+// Paths and tracks (trails.js), top right, every year. Review 2026-12-12: the widths and the starts before the photos
+// are our estimates, so the line says so and carries the assumption tag. trackCount: tracks on the ground this year.
+let lastTrails = '';
+export function renderTrails(year, trackCount) {
+  const tracks = trackCount > 0 ? 'Vehicle tracks dated by the aerial photos they first show on. ' : '';
+  const html = `<span><strong>Paths and tracks.</strong> Today's lines, drawn from the year old photos first show them. ${tracks}Widths and earlier years are our estimate ${tag('assumption')}.</span>`;
+  if (html === lastTrails) return;
+  lastTrails = html;
+  el('trails-key').innerHTML = html;
+}
+
 // The forest limit lines (timberline.js), top right, after today. shown: { entries, amount } or null.
 // For each side: what the line is and is not, how it is drawn (dashed or dotted), its status, its pathway and model.
 // Then that the lines fade in on an assumed timing.
