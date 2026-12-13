@@ -3,6 +3,7 @@
 
 export const config = {
   dataUrl: '../data/data.json',
+  yearLayersUrl: '../data/year-layers.json',
 
   // The real Col de Balme ground (world/source/terrain/README.md). 1 scene unit = 1 metre.
   terrainUrl: '../world/exports/terrain.glb',

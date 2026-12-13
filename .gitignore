@@ -45,3 +45,10 @@ world/source/bird/meshy/meshy_posbake.npy
 world/source/bird/meshy/meshy_hen_albedo.png
 world/source/bird/meshy/meshy_hen_albedo_v4.png
 world/source/bird/meshy/meshy_cock_albedo_v2.png
+
+# Blender building work files: bake images, test renders, backup and autosave blends (year-layers 12-11)
+world/source/buildings/bake/
+world/source/buildings/renders/
+world/source/buildings/*.blend1
+world/source/buildings/refuge_before_roof_12-11.blend
+world/source/buildings/refuge_unsaved_state_*.blend

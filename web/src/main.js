@@ -25,6 +25,9 @@ import { createTreeClimb } from './tree-climb.js';
 import { createMapPick, YOU_RED } from './map-pick.js';
 import { createCameraGlide } from './camera-glide.js';
 import { createSky } from './sky.js';
+import { createCowSound } from './cow-sound.js';
+import { createIndy } from './indy.js';
+import { createYearLayers } from './year-layers.js';
 
 const data = await loadData(config.dataUrl);
 const meta = data.meta;
@@ -102,9 +105,6 @@ try {
 }
 scene.add(terrain.group);
 terrain.group.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = SKY_LIGHT_STRENGTH; o.receiveShadow = true; } });
-// Cut the terrain into tiles so the parts outside the view are skipped (web/src/terrain-tiles.js). Same look.
-// ?notiles draws the original whole meshes, for comparing.
-if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
 loading.hidden = true;
 
 // Sky, clouds above and the sea of cloud (web/src/sky.js). The cloud sea reads the ground heights over the whole map
@@ -125,12 +125,23 @@ document.getElementById('credits').innerHTML =
   `${c.ign}. ${c.swisstopo}. ${c.copernicus_notice[0].toUpperCase()}${c.copernicus_notice.slice(1)}. ${c.copernicus_liability}. ` +
   `${c.openstreetmap.replace('© OpenStreetMap contributors', '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>')}.`;
 
+// Year layers: lifts, buildings, tracks, cows and people, each by year (web/src/year-layers.js, data/year-layers.json).
+// Its own track ribbons are off: paths and tracks are drawn by the trails layer below (merge 2026-12-13).
+const yearLayers = await createYearLayers({ url: config.yearLayersUrl, terrain, drawTracks: false });
+scene.add(yearLayers.group);
+
+// Cut the terrain into tiles so the parts outside the view are skipped (web/src/terrain-tiles.js). Same look.
+// ?notiles draws the original whole meshes, for comparing. After the year layers, so the tiles are cut from the
+// ground already levelled under the buildings (terrain.grade).
+if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
+
 const bird = createBird(config, terrain);
 scene.add(bird.mesh);
 
 // Close-up grass, wildflowers and lichen-crusted stones around the bird (web/src/ground-detail.js). A look, the same
 // in every year. Hidden when the camera pulls back, where it is far too small to see.
 const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
+yearLayers.setRocks(groundDetail.rocksNear); // cows walk around rocks
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
 
@@ -141,6 +152,11 @@ scene.add(trailDetails.group);
 // Stones, slabs, big rocks, steps and roots along the paths, near the bird (web/src/trail-rocks.js, 2026-12-12).
 const trailRocks = createTrailRocks({ terrain, types: groundDetail.types, trails });
 scene.add(trailRocks.group);
+// Indy, Caitlin's herding dog, with the col herd (web/src/indy.js). A dog at Balme is an ASSUMPTION; his distances
+// and times are judgement. He watches the cows and may follow the hen a little way if she comes close.
+const indy = createIndy({ heightAt: terrain.heightAt, herds: yearLayers.herds, solidsNear: yearLayers.solidsNear });
+scene.add(indy.group);
+indy.setRocks(groundDetail.rocksNear);
 
 // Forest and scrub from the real maps of each driving year (web/src/vegetation.js). Placed once; the year only
 // changes how big each plant is drawn.
@@ -264,6 +280,8 @@ const wideView = {
   target: new THREE.Vector3(...config.wideView.target),
 };
 const view = createFollowCamera(window.innerWidth / window.innerHeight, wideView, terrain.heightAt);
+// Cowbells near the herds, louder as you get close, never loud; starts on the first key press or click.
+const cowSound = createCowSound({ camera: view.camera, herds: yearLayers.herds });
 
 // Opening shot: hold on the wide view, then glide down to the bird.
 // The clock waits until the camera has landed.
@@ -569,8 +587,14 @@ function frame() {
   // History markers: show the latest event the clock just passed, if it is still recent. A jump (demo key, year
   // slider, map) passes over many events at once: only one within config.eventWindowYears of the new year is shown,
   // and a card from outside that window is cleared, so an old card never stays after a jump (2026-12-08).
+  // Year layers (lifts, buildings, cows) move with the clock and add their own one-liners.
+  yearLayers.update(year, playing ? dt : 0);
+  indy.update(playing ? dt : 0, bird.mesh.position, bird.airborne(), bird.heading());
+  cowSound.update(dt, scene);
   const recent = (e) => e.year <= year && year - e.year <= config.eventWindowYears;
-  const passed = eventsFor(data, future).filter((e) => e.year > lastYear && recent(e));
+  const passed = [...eventsFor(data, future), ...yearLayers.events]
+    .sort((a, b) => a.year - b.year)
+    .filter((e) => e.year > lastYear && recent(e));
   if (passed.length) showEvent(passed[passed.length - 1], () => openDrawer('history-section'));
   else if (shownEvent() && !recent(shownEvent())) hideEvent();
   lastYear = year;

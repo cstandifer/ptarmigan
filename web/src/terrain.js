@@ -521,11 +521,46 @@ export async function loadTerrain({ glbUrl, heightsUrl, edgeMargin }) {
   }
 
   // The drawn near and core levels, finest first (see meshSampler).
-  const drawn = ['terrain_near', 'terrain_core']
+  const drawnMeshes = ['terrain_near', 'terrain_core']
     .map((name) => { let found = null; gltf.scene.traverse((o) => { if (o.isMesh && o.name === name) found = o; }); return found; })
-    .filter(Boolean)
-    .map(meshSampler)
     .filter(Boolean);
+  let drawn = drawnMeshes.map(meshSampler).filter(Boolean);
+
+  // Level platforms dug into the slope for buildings (cut on the uphill side, fill on the downhill side), the way
+  // alpine inns are built. Each pad: centre x, z; ang (the building's long-axis angle, as year-layers uses it);
+  // the flat area x0..x1, y0..y1 in the building's own frame (x along the long axis, y = -local z); level (metres);
+  // blend (metres over which the platform eases back into the natural slope). Moves the drawn ground and the
+  // height lookups together, so the bird, grass and stones follow the new ground.
+  function grade(pads) {
+    if (!pads.length) return;
+    const v = new THREE.Vector3();
+    for (const mesh of drawnMeshes) {
+      mesh.updateWorldMatrix(true, false);
+      const pos = mesh.geometry.attributes.position;
+      const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
+      let moved = 0;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        // Each pad pulls the ground toward its level with weight 1 inside its flat area, easing to 0 at blend.
+        // Where pads overlap, the pull goes to the weighted average of their levels.
+        let wSum = 0, wMax = 0, lvl = 0;
+        for (const p of pads) {
+          const c = Math.cos(p.ang), s = Math.sin(p.ang);
+          const dx = v.x - p.x, dz = v.z - p.z;
+          const lx = dx * c + dz * s, ly = -(-dx * s + dz * c);
+          const ox = Math.max(p.x0 - lx, 0, lx - p.x1), oy = Math.max(p.y0 - ly, 0, ly - p.y1);
+          const d = Math.hypot(ox, oy);
+          if (d >= p.blend) continue;
+          const w = 1 - THREE.MathUtils.smoothstep(d, 0, p.blend);
+          wSum += w; lvl += w * p.level; wMax = Math.max(wMax, w);
+        }
+        if (wMax === 0) continue;
+        v.y = (lvl / wSum) * wMax + v.y * (1 - wMax); v.applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
+      }
+      if (moved) { pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); mesh.geometry.computeBoundingSphere(); }
+    }
+    drawn = drawnMeshes.map(meshSampler).filter(Boolean);
+  }
 
   // The drawn ground wins where there is one (near, then core); elsewhere the finest grid that covers a spot.
   function heightAt(x, z) {
@@ -555,6 +590,7 @@ export async function loadTerrain({ glbUrl, heightsUrl, edgeMargin }) {
   return {
     group: gltf.scene,
     heightAt,
+    grade,
     // The layering's direction (strike vector in the scene, dip and dip direction in degrees), for the rock fins.
     layer: { strike: stony.layerStrike.value.clone(), normal: stony.layerNormal.value.clone(), dipDeg: LAYER_DIP_DEG, dipDirDeg: LAYER_DIP_DIR_DEG },
     // Rock-ledge offset in metres at (x, z), or 0 (for the ?ground=ledges check view).
