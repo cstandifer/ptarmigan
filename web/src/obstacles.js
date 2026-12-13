@@ -30,7 +30,13 @@ const BUCKET = 0.5;         // rocks are filed in squares of this size, so a loo
 const SLIDE_ANGLES = [20, 40, 60, 80].map((d) => THREE.MathUtils.degToRad(d));
 const MAX_RISE = Math.tan(THREE.MathUtils.degToRad(MAX_SLOPE_DEG));
 
-export function createObstacles({ terrain, groundDetail, birdRadius }) {
+const HEAD = 0.3;           // her height: something whose underside is higher than this above her feet (a roof's eaves)
+                            // doesn't touch her, so she walks under it (buildings, 2026-12-11)
+
+// sources: more places to look for solid things, each (x, z, radius) => items shaped like rocksNear's
+// ({ id, geometry, place() }); the year layers give the buildings standing this year (year-layers.js solidsNear).
+export function createObstacles({ terrain, groundDetail, birdRadius, sources = [] }) {
+  let head = Infinity; // things whose underside is above this height are skipped (see HEAD); Infinity = all count
   const records = new Map(); // rock id -> { box, grid } (grid made when first needed)
   let buckets = new Map();
   let nearAt = null;
@@ -64,6 +70,7 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
     }
     const nx = Math.ceil((maxX - minX) / CELL) + 1, nz = Math.ceil((maxZ - minZ) / CELL) + 1;
     const top = new Float32Array(nx * nz).fill(-Infinity);
+    const bot = new Float32Array(nx * nz).fill(Infinity); // lowest point in each square: the underside
     const index = g.index ? g.index.array : null;
     const tris = index ? index.length / 3 : n / 3;
     for (let t = 0; t < tris; t++) {
@@ -86,20 +93,34 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
           const y = l1 * ay + l2 * by + l3 * cy;
           const k = j * nx + i;
           if (y > top[k]) top[k] = y;
+          if (y < bot[k]) bot[k] = y;
         }
       }
     }
-    r.grid = { minX, minZ, nx, nz, top };
+    r.grid = { minX, minZ, nx, nz, top, bot };
   }
 
-  // The top of rock r at (x, z), or -Infinity where it isn't.
+  // A building counts as a wall this much taller than it is, so she can neither walk, hop nor fly onto its roof
+  // (Caitlin, 2026-12-13: "leave the roof bit out"); under its eaves (underside above her head) she still walks freely.
+  const BUILDING_WALL = 100;
   function topOf(r, x, z) {
+    const t = topRaw(r, x, z);
+    if (!r.under || t === -Infinity) return t;
+    return standing ? -Infinity : t + BUILDING_WALL; // never something to stand on, only a wall
+  }
+  let standing = false; // true while standAt works out where her feet are
+  // The top of rock r at (x, z), or -Infinity where it isn't.
+  function topRaw(r, x, z) {
     if (x < r.box.min.x || x > r.box.max.x || z < r.box.min.z || z > r.box.max.z) return -Infinity;
     if (!r.grid) makeGrid(r);
     const g = r.grid;
     // Blended between the four nearest squares, so a slope reads as a slope, not as steps; at the rock's edge
     // (a neighbour with no rock) the nearest square is used.
     const fx = (x - g.minX) / CELL, fz = (z - g.minZ) / CELL;
+    if (r.under && head !== Infinity) {
+      const ni = Math.round(fx), nj = Math.round(fz);
+      if (ni >= 0 && nj >= 0 && ni < g.nx && nj < g.nz && g.bot[nj * g.nx + ni] > head) return -Infinity;
+    }
     const i = Math.floor(fx), j = Math.floor(fz);
     if (i < 0 || j < 0 || i + 1 >= g.nx || j + 1 >= g.nz) {
       const ni = Math.round(fx), nj = Math.round(fz);
@@ -118,7 +139,9 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
   function refresh(x, z) {
     if (nearAt && Math.hypot(x - nearAt.x, z - nearAt.z) < 0.5) return;
     nearAt = { x, z };
-    const near = groundDetail.rocksNear(x, z, NEAR_M).map(record);
+    // Only buildings (from sources) use the underside: a rock's overhang still counts as rock, as before.
+    const near = [...groundDetail.rocksNear(x, z, NEAR_M).map(record),
+      ...sources.flatMap((f) => f(x, z, NEAR_M)).map((item) => { const r = record(item); r.under = true; return r; })];
     buckets = new Map();
     for (const r of near) {
       for (let j = Math.floor(r.box.min.z / BUCKET); j <= Math.floor(r.box.max.z / BUCKET); j++) {
@@ -152,9 +175,11 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
   // lip with her middle out over the drop (audit 2026-12-11: up to 28 cm of air under her middle).
   const FOOT_LIFT = 0.02;
   function standAt(x, z) {
+    standing = true; // buildings never hold her up (no roof landing)
     const mid = surface(x, z);
     let y = mid;
     for (const [ox, oz] of FOOT) y = Math.max(y, surface(x + ox, z + oz));
+    standing = false;
     return Math.min(y, mid + FOOT_LIFT);
   }
 
@@ -229,9 +254,13 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
 
   return {
     // Where the bird stands at (x, z): the terrain or the top of a rock.
-    surfaceAt(x, z) {
+    // feet: her feet's height now, if known; then things above her head (eaves she is under) don't count.
+    surfaceAt(x, z, feet) {
       refresh(x, z);
-      return standAt(x, z);
+      head = feet === undefined ? Infinity : feet + HEAD;
+      const y = standAt(x, z);
+      head = Infinity;
+      return y;
     },
     // Move from (x, z) by (dx, dz), stopping where the way up is too high and sliding along. Returns [x, z].
     // airFeet: the height of the bird's feet while it is in a jump (bird.js), or undefined on the ground.
@@ -240,7 +269,7 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
     // perched: she hopped or flew onto the rock she is on. Then she walks freely over its top (steps up to
     // ON_ROCK_STEP); otherwise, from the ground, she can never walk onto rock more than STEP_UP above the terrain,
     // however gently it slopes (Caitlin, 2026-12-11: "this isnt a rock the bird should be able to get on without a hop").
-    move(x, z, dx, dz, airFeet, perched = false) {
+    move(x, z, dx, dz, airFeet, perched = false, feetNow) {
       const air = airFeet !== undefined;
       const reach = air ? AIR_CLEAR : perched ? ON_ROCK_STEP : STEP_UP;
       // (The old rule "never onto rock more than 10 cm above the ground" is gone: rock is walkable when no edge is more
@@ -253,10 +282,13 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
       const steps = Math.ceil(len / MAX_STEP);
       const sx = dx / steps, sz = dz / steps, ux = dx / len, uz = dz / len;
       const feetHere = () => (air ? airFeet : standAt(x, z));
+      // feetNow: her feet's height before the move (bird.js), so eaves above her head are left out from the start.
+      head = feetNow === undefined ? Infinity : feetNow + HEAD;
       let feet = feetHere();
+      head = feet + HEAD;
       for (let s = 0; s < steps; s++) {
         const wedged = Math.max(0, excess(x, z, feet, reach));
-        if (canGo(x + sx, z + sz, ux, uz, feet, wedged, air, reach, [x, z]) && !tooHigh(x + sx, z + sz)) { x += sx; z += sz; feet = feetHere(); continue; }
+        if (canGo(x + sx, z + sz, ux, uz, feet, wedged, air, reach, [x, z]) && !tooHigh(x + sx, z + sz)) { x += sx; z += sz; feet = feetHere(); head = feet + HEAD; continue; }
         // Blocked: try turning the step a little, then more, to either side, shortened as it turns, so the bird
         // slides along the stone's edge instead of sticking to it.
         let moved = false;
@@ -270,8 +302,9 @@ export function createObstacles({ terrain, groundDetail, birdRadius }) {
           if (moved) break;
         }
         if (!moved) break;
-        feet = feetHere();
+        feet = feetHere(); head = feet + HEAD;
       }
+      head = Infinity;
       return [x, z];
     },
     // The ?obstacles check view: dots on a 4 cm grid around (x, z) wherever rock stands above the terrain, coloured

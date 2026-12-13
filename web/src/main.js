@@ -239,7 +239,8 @@ console.info(`Vegetation ready in ${Math.round(performance.now() - vegStarted)} 
 // The slabs, steps and big rocks on the paths block the bird too: their list is added to the ground's rocks here, so
 // obstacles.js itself is unchanged (trail-rocks.js rocksNear, same form).
 const rockSources = { ...groundDetail, rocksNear: (x, z, r) => [...groundDetail.rocksNear(x, z, r), ...trailRocks.rocksNear(x, z, r)] };
-const obstacles = createObstacles({ terrain, groundDetail: rockSources, birdRadius: config.birdRadius });
+// Buildings standing this year are walls to her too (Caitlin, 2026-12-13: "make the buildings block"; no roof landing).
+const obstacles = createObstacles({ terrain, groundDetail: rockSources, birdRadius: config.birdRadius, sources: [yearLayers.solidsNear] });
 bird.setObstacles(obstacles);
 const obstacleView = new URLSearchParams(location.search).has('obstacles') ? new THREE.Points(
   new THREE.BufferGeometry(),

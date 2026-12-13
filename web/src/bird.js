@@ -321,7 +321,7 @@ export function createBird(config, terrain) {
     const step = (air ? air.speed : move * speed) * dt;
     let x = mesh.position.x + Math.sin(heading) * step;
     let z = mesh.position.z + Math.cos(heading) * step;
-    if (obstacles) [x, z] = obstacles.move(mesh.position.x, mesh.position.z, x - mesh.position.x, z - mesh.position.z, air ? air.y : undefined, perched);
+    if (obstacles) [x, z] = obstacles.move(mesh.position.x, mesh.position.z, x - mesh.position.x, z - mesh.position.z, air ? air.y : undefined, perched, air ? air.y : mesh.position.y);
     // The speed she really made along her heading (less when a rock stops her), carried into a jump.
     if (dt > 0) groundSpeed = air ? 0 : ((x - mesh.position.x) * Math.sin(heading) + (z - mesh.position.z) * Math.cos(heading)) / dt;
     if (!air && obstacles && move > 0 && dt > 0 && groundSpeed < 0.5 * speed) {
@@ -385,7 +385,8 @@ export function createBird(config, terrain) {
     // On a rock the bird stands on its top. Going up is a quick hop (about a tenth of a second for 40 cm); off a
     // higher drop it falls (a flutter down), small steps down it just follows.
     const ground = terrain.heightAt(mesh.position.x, mesh.position.z);
-    const want = obstacles ? obstacles.surfaceAt(mesh.position.x, mesh.position.z) - ground : 0;
+    // (her feet height is passed so a roof's eaves above her don't lift her onto the roof)
+    const want = obstacles ? obstacles.surfaceAt(mesh.position.x, mesh.position.z, air ? air.y : mesh.position.y) - ground : 0;
     prevWant = want;
     if (air) {
       air.dist = Math.hypot(mesh.position.x - air.from.x, mesh.position.z - air.from.z);
