@@ -19,13 +19,17 @@ const TRAIL_MAPS_VERSION = '2026-12-12c';
 // Shared by the ground and the grass: filled once the maps load. params: one vec4 per class for the current year:
 // x = half width of bare tread (m), y = half width of trodden edge (m), z = freshness (1 raw soil, 0 grey gravel),
 // w = twin ruts (1: two wheel ruts with grass down the middle, as on a little-used track; 0: one bare tread). A class with x = y = 0 is not there yet: our grass covers it.
+// The atlas: near maps at the left (1 m squares), core maps beside them (4 m squares), forest years under the core.
+const NEAR_N = 2500, CORE_N = 2000, FOREST_N = 400;
+const ATLAS_W = NEAR_N + CORE_N, ATLAS_H = NEAR_N;
 export const trailUniforms = {
-  trailDistNear: { value: null }, trailClassNear: { value: null },
-  trailOffNear: { value: null }, trailOffCore: { value: null },
-  trailDistCore: { value: null }, trailClassCore: { value: null },
+  // One picture holds every trail map (see buildAtlas below). The ground shader already uses 14 pictures and many
+  // graphics cards allow 16 in all; with five separate trail pictures the near ground did not draw at all on those
+  // cards (Caitlin's Mac, 2026-12-14).
+  trailAtlas: { value: null },
   trailOn: { value: 0 },
   trailYear: { value: 2000 },
-  trailForest: { value: null }, trailForestOn: { value: 0 },
+  trailForestOn: { value: 0 },
   trailParams: { value: Array.from({ length: MAX_CLASSES }, () => new THREE.Vector4()) },
 };
 
@@ -34,13 +38,11 @@ export const trailUniforms = {
 // narrower than a pixel is drawn one pixel wide and a little fainter, so far paths still read as a pale line, as real
 // ones do (Caitlin's TMB photos, 2026-12-12). It carries its own small hash noise, so the grass shader can use it.
 export const TRAIL_GLSL = `
-uniform sampler2D trailClassNear;
-uniform sampler2D trailClassCore;
-uniform sampler2D trailOffNear;
-uniform sampler2D trailOffCore;
+uniform sampler2D trailAtlas;
+// One square of the atlas, by its pixel position (nearest filter, so squares never bleed into each other).
+vec4 trTex(vec2 p) { return texture2D(trailAtlas, (p + 0.5) / vec2(${ATLAS_W}.0, ${ATLAS_H}.0)); }
 uniform float trailOn;
 uniform float trailYear;
-uniform sampler2D trailForest;
 uniform float trailForestOn;
 uniform vec4 trailParams[${MAX_CLASSES}];
 float trHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -80,8 +82,7 @@ vec4 trailOne(int ci, float d, vec2 g, float px) {
 // the offset to its nearest point on the line (trails_off_*.png), and the distance is measured across the line there,
 // which stays exact between squares. Blended by position, so class edges are smooth (no saw-tooth where an apron meets
 // a track) and narrow paths keep their width on the 4 m map (2026-12-12).
-float trTap(sampler2D off, vec2 tuv, vec2 centre, vec2 g, float reach) {
-  vec3 e = texture2D(off, tuv).rgb;
+float trTap(vec4 e, vec2 centre, vec2 g, float reach) {
   if (e.b > 0.5) return 99.0; // no path within 15 m
   vec2 o = (e.rg * 255.0 - 128.0) / 8.0;
   vec2 q = centre + o;
@@ -89,24 +90,25 @@ float trTap(sampler2D off, vec2 tuv, vec2 centre, vec2 g, float reach) {
   // Across the line; never more than a little past where the square's own nearest point is (so lines end).
   return max(abs(dot(g - q, n)), length(g - q) - reach);
 }
-vec4 trailBlend(sampler2D cls, sampler2D off, vec2 uv, float size, vec2 origin, float cell, vec2 g, float px) {
+// base is where the map sits in the atlas (its top-left pixel); each atlas pixel holds the offset (red, green), the
+// "no path near" flag (blue) and the class (alpha).
+vec4 trailBlend(vec2 base, vec2 uv, float size, vec2 origin, float cell, vec2 g, float px) {
   vec2 t = uv * size - 0.5;
-  vec2 f = fract(t);
-  vec2 i0 = floor(t);
-  vec2 b = (i0 + 0.5) / size;
-  float o = 1.0 / size;
+  vec2 i0 = clamp(floor(t), vec2(0.0), vec2(size - 2.0));
+  vec2 f = clamp(t - i0, 0.0, 1.0);
   vec2 c0 = origin + (i0 + 0.5) * cell;
   float reach = 1.45 * cell + 0.3;
-  vec2 u10 = b + vec2(o, 0.0), u01 = b + vec2(0.0, o), u11 = b + vec2(o, o);
-  int k00 = int(texture2D(cls, b).r * 255.0 + 0.5);
-  int k10 = int(texture2D(cls, u10).r * 255.0 + 0.5);
-  int k01 = int(texture2D(cls, u01).r * 255.0 + 0.5);
-  int k11 = int(texture2D(cls, u11).r * 255.0 + 0.5);
+  vec4 e00 = trTex(base + i0), e10 = trTex(base + i0 + vec2(1.0, 0.0));
+  vec4 e01 = trTex(base + i0 + vec2(0.0, 1.0)), e11 = trTex(base + i0 + vec2(1.0, 1.0));
+  int k00 = int(e00.a * 255.0 + 0.5);
+  int k10 = int(e10.a * 255.0 + 0.5);
+  int k01 = int(e01.a * 255.0 + 0.5);
+  int k11 = int(e11.a * 255.0 + 0.5);
   if (k00 == 0 && k10 == 0 && k01 == 0 && k11 == 0) return vec4(0.0);
-  float d00 = trTap(off, b, c0, g, reach);
-  float d10 = trTap(off, u10, c0 + vec2(cell, 0.0), g, reach);
-  float d01 = trTap(off, u01, c0 + vec2(0.0, cell), g, reach);
-  float d11 = trTap(off, u11, c0 + vec2(cell, cell), g, reach);
+  float d00 = trTap(e00, c0, g, reach);
+  float d10 = trTap(e10, c0 + vec2(cell, 0.0), g, reach);
+  float d01 = trTap(e01, c0 + vec2(0.0, cell), g, reach);
+  float d11 = trTap(e11, c0 + vec2(cell, cell), g, reach);
   int kn = k00; float dn = d00;
   if (d10 < dn) { dn = d10; kn = k10; }
   if (d01 < dn) { dn = d01; kn = k01; }
@@ -122,11 +124,16 @@ vec4 trailAt(vec2 g, float px) {
   vec2 nuv = (g + vec2(1250.0, 1000.0)) / 2500.0;
   vec2 cuv = (g + vec2(4000.0, 2000.0)) / 8000.0;
   if (all(greaterThan(nuv, vec2(0.0))) && all(lessThan(nuv, vec2(1.0)))) {
-    return trailBlend(trailClassNear, trailOffNear, nuv, 2500.0, vec2(-1250.0, -1000.0), 1.0, g, px);
+    return trailBlend(vec2(0.0, 0.0), nuv, ${NEAR_N}.0, vec2(-1250.0, -1000.0), 1.0, g, px);
   } else if (all(greaterThan(cuv, vec2(0.0))) && all(lessThan(cuv, vec2(1.0)))) {
-    return trailBlend(trailClassCore, trailOffCore, cuv, 2000.0, vec2(-4000.0, -2000.0), 4.0, g, px);
+    return trailBlend(vec2(${NEAR_N}.0, 0.0), cuv, ${CORE_N}.0, vec2(-4000.0, -2000.0), 4.0, g, px);
   }
   return vec4(0.0);
+}
+// Is this 20 m square forest this year? (0 to 1; the forest years sit in their own corner of the atlas.)
+float trForestAt(vec2 i) {
+  vec2 fy = trTex(vec2(${NEAR_N}.0, ${CORE_N}.0) + i).rg * 250.0 + 1850.0;
+  return smoothstep(fy.x - 8.0, fy.x + 8.0, trailYear) * (1.0 - smoothstep(fy.y - 8.0, fy.y + 8.0, trailYear));
 }
 // The colour of a path's surface (linear), from Caitlin's TMB photos (2026-12-13, measured: worn tread sRGB about
 // 74-107 / 72-97 / 48-71, a warm olive-brown; darker brown fresh soil and hut aprons; tan with rust and ochre among
@@ -167,9 +174,12 @@ vec3 trailSurface(vec2 g, float fresh, float px) {
   // litter in fine streaks and few pale stones (Caitlin 2026-12-13: "In the forest it's a dark warm, lovely brown.
   // You can smell the pine needles").
   if (trailForestOn > 0.5) {
-    vec2 fuv = (g + vec2(4000.0, 2000.0)) / 8000.0;
-    vec2 fy = texture2D(trailForest, fuv).rg * 250.0 + 1850.0;
-    float inForest = smoothstep(fy.x - 8.0, fy.x + 8.0, trailYear) * (1.0 - smoothstep(fy.y - 8.0, fy.y + 8.0, trailYear));
+    // The four nearest 20 m squares of the forest years, each judged for this year, then blended (soft edges).
+    vec2 ft = (g + vec2(4000.0, 2000.0)) / 20.0 - 0.5;
+    vec2 fi = clamp(floor(ft), vec2(0.0), vec2(${FOREST_N - 2}.0));
+    vec2 ff = clamp(ft - fi, 0.0, 1.0);
+    float inForest = mix(mix(trForestAt(fi), trForestAt(fi + vec2(1.0, 0.0)), ff.x),
+                         mix(trForestAt(fi + vec2(0.0, 1.0)), trForestAt(fi + vec2(1.0, 1.0)), ff.x), ff.y);
     if (inForest > 0.0) {
       vec3 duff = vec3(0.300, 0.125, 0.045) * (0.8 + 0.4 * mid) * (0.85 + 0.3 * grit);
       // Needle litter: short thin rusty needles lying every way (three turned layers), thicker in drifts; from
@@ -207,6 +217,41 @@ export function sampleKeys(keys, year) {
   return [0, 0, 0, 0];
 }
 
+// Packs the class and offset maps of both grids into one picture: red and green = offset to the line, blue = "no
+// path near", alpha = class. The pictures themselves are read through a canvas (they are fully opaque).
+function buildAtlas(classNear, offNear, classCore, offCore) {
+  const data = new Uint8Array(ATLAS_W * ATLAS_H * 4);
+  const pixels = (img) => {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    return ctx.getImageData(0, 0, img.width, img.height).data;
+  };
+  const put = (cls, off, n, x0) => {
+    if (cls.width !== n || cls.height !== n || off.width !== n || off.height !== n) throw new Error('trail map size is not ' + n);
+    const cp = pixels(cls), op = pixels(off);
+    for (let y = 0; y < n; y++) {
+      let k = (y * ATLAS_W + x0) * 4, j = y * n * 4;
+      for (let x = 0; x < n; x++, k += 4, j += 4) {
+        data[k] = op[j]; data[k + 1] = op[j + 1]; data[k + 2] = op[j + 2]; data[k + 3] = cp[j];
+      }
+    }
+  };
+  put(classNear, offNear, NEAR_N, 0);
+  put(classCore, offCore, CORE_N, NEAR_N);
+  // Forest corner starts as "never forest" (first year 2100, last year 1850) until setForestYears fills it.
+  for (let y = 0; y < FOREST_N; y++) for (let x = 0; x < FOREST_N; x++) data[((CORE_N + y) * ATLAS_W + NEAR_N + x) * 4] = 255;
+  const t = new THREE.DataTexture(data, ATLAS_W, ATLAS_H, THREE.RGBAFormat);
+  t.colorSpace = THREE.NoColorSpace;
+  t.flipY = false;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.generateMipmaps = false;
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 export async function createTrails({ heightsUrl, dataUrl }) {
   const data = await (await fetch(`${dataUrl}?v=${TRAIL_MAPS_VERSION}`)).json();
   const loader = new THREE.TextureLoader();
@@ -219,15 +264,15 @@ export async function createTrails({ heightsUrl, dataUrl }) {
     t.needsUpdate = true;
     return t;
   });
+  let atlas = null;
   let maps = null; // the four maps' pictures, for the stones along the paths (trail-rocks.js)
   try {
     const [dn, cn, dc, cc, on, oc] = await Promise.all([
       load('trails_dist_near_1m.png', true), load('trails_class_near_1m.png', false),
       load('trails_dist_core_4m.png', true), load('trails_class_core_4m.png', false),
       load('trails_off_near_1m.png', false), load('trails_off_core_4m.png', false)]);
-    trailUniforms.trailOffNear.value = on; trailUniforms.trailOffCore.value = oc;
-    trailUniforms.trailDistNear.value = dn; trailUniforms.trailClassNear.value = cn;
-    trailUniforms.trailDistCore.value = dc; trailUniforms.trailClassCore.value = cc;
+    atlas = buildAtlas(cn.image, on.image, cc.image, oc.image);
+    trailUniforms.trailAtlas.value = atlas;
     trailUniforms.trailOn.value = 1;
     maps = { distNear: dn.image, classNear: cn.image, distCore: dc.image, classCore: cc.image, offNear: on.image, offCore: oc.image };
   } catch (e) {
@@ -247,6 +292,19 @@ export async function createTrails({ heightsUrl, dataUrl }) {
   // For the HUD or the details: which classes are showing in a year (bare or trodden > 0).
   const showing = (year) => data.classes.filter((c) => sampleKeys(c.keys, year)[1] > 0).map((c) => c.id);
   // vegetation.js forestYearsTexture(), once the forest is placed.
-  const setForestYears = (t) => { trailUniforms.trailForest.value = t; trailUniforms.trailForestOn.value = 1; };
+  // The years are copied into the atlas's forest corner (red = first forest year, green = last).
+  const setForestYears = (t) => {
+    const src = t?.image;
+    if (!atlas || !src || src.width !== FOREST_N || src.height !== FOREST_N) { console.warn('Forest years not used for the paths: unexpected size'); return; }
+    const out = atlas.image.data;
+    for (let y = 0; y < FOREST_N; y++) {
+      for (let x = 0; x < FOREST_N; x++) {
+        const k = ((CORE_N + y) * ATLAS_W + NEAR_N + x) * 4, j = (y * FOREST_N + x) * 4;
+        out[k] = src.data[j]; out[k + 1] = src.data[j + 1];
+      }
+    }
+    atlas.needsUpdate = true;
+    trailUniforms.trailForestOn.value = 1;
+  };
   return { update, showing, data, maps, setForestYears };
 }

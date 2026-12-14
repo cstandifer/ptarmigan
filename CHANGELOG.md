@@ -2,6 +2,9 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-12-14
+- Fix: the near ground did not draw on graphics cards that allow 16 textures per material (it showed as flat sky colour, with grass and stones floating on it). The trails layer had pushed the ground material to 19. The five trail maps are now packed into one texture (`trailAtlas` in `web/src/trails.js`), which brings the ground to 15. The look is unchanged.
+
 ## 2026-12-13
 - Everything merged into main for the Dec 14 final: paths and tracks by year with rocky treads and trail colours (branch `trails`), the sky with clouds and valley cloud banks (`sky`), Blender buildings, ski lifts, cows with bells and Indy the herding dog by year (`year-layers`), and the hen's hop, flight and glide with rocks judged at her feet (`jump-anim`). On-screen placeholders were replaced with sourced values and labelled assumptions on 2026-12-11 (`placeholders`).
 - Buildings block the bird (branch `building-walls`): walls stop her on foot and in flight, she can walk under the eaves, and she cannot land on roofs.
