@@ -261,7 +261,7 @@ Screenshots of the first build on the real ground, with a stand-in bird.
 | "About this scene" | Open the drawer: what is real, numbers and labels, history, credits |
 | Escape | Close the drawer or the map |
 | P | Pause or resume the clock (hidden demo key) |
-| Y | Show or hide the year controls under the year, top left: pause, and a slider to jump to any year (hidden demo key) |
+| Y | Show or hide the year controls under the year, top left: pause, and a slider to jump to any year (named in the keys line on screen) |
 
 The clock runs 5 years per minute, pauses at 2026 for "Strong climate action" or "Business as usual" (picking one after about 30 seconds if nobody does), and loops from 2100 back to 1850. To check the project: `node checks/check.mjs` (6 checks; also run before every push and on GitHub). Full file map: `web/README.md`.
 

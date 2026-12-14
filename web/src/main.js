@@ -384,8 +384,8 @@ slider.addEventListener('input', () => clock.setYear(Number(slider.value)));
 slider.addEventListener('change', () => slider.blur());
 const playButton = document.getElementById('play');
 playButton.addEventListener('click', () => { clock.togglePlay(); playButton.blur(); });
-// The year controls sit under the year, top left. Hidden demo key: Y shows or hides them (scrubbing stays a hidden
-// key for demos, decision 2026-11-23).
+// The year controls sit under the year, top left. Y shows or hides them; the keys line at the bottom names the key
+// (Caitlin, 2026-12-14: it "needs to be explicit where all the controls are").
 const yearControls = document.getElementById('year-controls');
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyY' && e.target.tagName !== 'INPUT') yearControls.hidden = !yearControls.hidden;
