@@ -189,7 +189,11 @@ Where the record lives:
 | Checker and code review reports | `reviews/` |
 | The spike in full | `docs/spike.md` |
 
-**Caitlin:** dry run (Dec 7) and final: what I predicted, what happened, what I take from it. Trail decisions (all paths in the world, details like waymarks and cairns, the colour change) still need my reasons in `docs/decisions.md`.
+### Reflection (dry run, Dec 7, and final, Dec 14)
+
+**Caitlin:** I think I though character and world building would be a more linear experience but in working with Claude, I still find it a bit unpredictable. Sometimes outputs exceed my expectations and other times I’m hitting my head against the wall to get a character or interaction right. It’ll be interesting to see how this continues to evolve.
+
+**Caitlin, still open:** my reasons for the trail decisions (all paths in the world, details like waymarks and cairns, the colour change) in `docs/decisions.md`. Left open because I may still continue to build on it.
 
 ### 3. Small experiment (spike)
 
