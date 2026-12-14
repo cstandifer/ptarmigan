@@ -20,7 +20,7 @@
 
   <div id="you-label" aria-hidden="true">You</div>
   <!-- One tag per forest limit line shown after today, on the part nearest the bird (main.js, placeLimitTags).
-       Off unless config.js limitTagsOnGround. The HUD line top right says the same in words. -->
+       Off unless config.js limitTagsOnGround. The About drawer says the same in words. -->
   <div id="timberline-labels" aria-hidden="true"></div>
 
   <!-- Always on screen: just the year and the bird's height. Everything else is in the About drawer. -->
@@ -39,16 +39,9 @@
     </div>
   </section>
 
-  <!-- What the colours on the ground mean. The band key appears whenever the band is visible. -->
+  <!-- Top right: only the band key, whenever the band is visible. What the ground shows this year, with each
+       status, is in the About drawer (off the main screen since 2026-12-14: Caitlin found the cards distracting). -->
   <section id="map-key" aria-label="Key">
-    <!-- Forest and scrub: which real map each side shows this year, with its status (hud.js, renderVegetation). -->
-    <div id="vegetation-key"></div>
-    <!-- Paths and tracks: where their dates and widths come from, with their status (hud.js, renderTrails). -->
-    <p id="trails-key"></p>
-    <!-- After today: young trees climbing above today's forest, a possible future (hud.js, renderClimb). -->
-    <!-- After today: the forest limit lines on the chosen pathway, Swiss projected and French derived (hud.js, renderTimberline). -->
-    <p id="climb-key" hidden></p>
-    <p id="timberline-key" hidden></p>
     <p id="band-key" hidden><span class="swatch" style="background:#e0a23a"></span>Amber: where most rock ptarmigan live in the northern French Alps, 1,900 to 2,600 m (2001 to 2012 surveys). The darker line is its lower edge.</p>
   </section>
 
@@ -69,10 +62,23 @@
     <button id="about-close" type="button" aria-label="Close">Close</button>
     <h2>About this scene</h2>
 
+    <!-- What the ground shows this year, each line with its status. Filled as the year changes (hud.js). -->
+    <section id="ground-key">
+      <h3>What the ground shows this year</h3>
+      <!-- Forest and scrub: which real map each side shows this year, with its status (hud.js, renderVegetation). -->
+      <div id="vegetation-key"></div>
+      <!-- Paths and tracks: where their dates and widths come from, with their status (hud.js, renderTrails). -->
+      <p id="trails-key"></p>
+      <!-- After today: young trees climbing above today's forest, a possible future (hud.js, renderClimb). -->
+      <!-- After today: the forest limit lines on the chosen pathway, Swiss projected and French derived (hud.js, renderTimberline). -->
+      <p id="climb-key" hidden></p>
+      <p id="timberline-key" hidden></p>
+    </section>
+
     <section>
       <h3>What is real</h3>
       <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Snow is not drawn yet. You are the summer hen, a model made from our own photos.</p>
-      <p>Trees and shrubs stand where the real forest and scrub maps put them, for the years those maps were made (top right says which map, and its status). In years with no map the scene shows a labelled assumption instead: the French forest before 1863 holds the 1863 map back; scrub before the first maps and after the last ones follows the rules just below. The Swiss forest before 1982 has no map, so we derived one for 1863 (just below): held back before 1863, then changing steadily to the 1982 map. After the last forest map, that map is held and labelled an assumption. After today, on the future you chose, young trees creep uphill above the forest edge shown today, at the pace measured in another Alpine valley (where that pace comes from is just below): a possible future, not a forecast. Part of that past climb came from people leaving the high pastures, not only from warming. The pace is the same in both futures; what differs is the forest limit the young trees never pass: on the Swiss side the FOEN projection, on the French side a limit we derived from the Swiss model by elevation and slope direction, which is not published. Where each young tree stands and how tall it grows are a look, not a survey; they keep off today's glaciers and steep cliffs everywhere, and off mapped rock, scree and water near the pass. Between two maps, each plant that differs grows or shrinks at a steady rate across the gap: the years between were not mapped, so this is an assumed steady change, not a record. Tree heights follow the Swiss forest lidar (measured, FOEN 2021) by the height of the ground: taller low down, shorter near the treeline. The French side borrows the Swiss heights. On the French side the 1863 and 2023 maps were made by different methods (how far off the 1863 map can be is in the caveats just below), so part of the growth between them may come from the mapping, not the trees; where the forest did grow, it is part people leaving the high pastures, part warming, not climate alone. How many plants, which kinds and the shrub sizes are a look, not a survey. Where today's photo was not cleared, it can still show today's shrubs in years with none.</p>
+      <p>Trees and shrubs stand where the real forest and scrub maps put them, for the years those maps were made (the list above says which map, and its status). In years with no map the scene shows a labelled assumption instead: the French forest before 1863 holds the 1863 map back; scrub before the first maps and after the last ones follows the rules just below. The Swiss forest before 1982 has no map, so we derived one for 1863 (just below): held back before 1863, then changing steadily to the 1982 map. After the last forest map, that map is held and labelled an assumption. After today, on the future you chose, young trees creep uphill above the forest edge shown today, at the pace measured in another Alpine valley (where that pace comes from is just below): a possible future, not a forecast. Part of that past climb came from people leaving the high pastures, not only from warming. The pace is the same in both futures; what differs is the forest limit the young trees never pass: on the Swiss side the FOEN projection, on the French side a limit we derived from the Swiss model by elevation and slope direction, which is not published. Where each young tree stands and how tall it grows are a look, not a survey; they keep off today's glaciers and steep cliffs everywhere, and off mapped rock, scree and water near the pass. Between two maps, each plant that differs grows or shrinks at a steady rate across the gap: the years between were not mapped, so this is an assumed steady change, not a record. Tree heights follow the Swiss forest lidar (measured, FOEN 2021) by the height of the ground: taller low down, shorter near the treeline. The French side borrows the Swiss heights. On the French side the 1863 and 2023 maps were made by different methods (how far off the 1863 map can be is in the caveats just below), so part of the growth between them may come from the mapping, not the trees; where the forest did grow, it is part people leaving the high pastures, part warming, not climate alone. How many plants, which kinds and the shrub sizes are a look, not a survey. Where today's photo was not cleared, it can still show today's shrubs in years with none.</p>
       <!-- Where the young trees' pace comes from, and the French-side caveat: filled from data.json (hud.js, renderClimbAbout). -->
       <p id="climb-about"></p>
       <!-- The Swiss forest before 1982, derived by us: from data.json forest_timeline (hud.js, renderForestAbout). -->
@@ -130,14 +136,14 @@
       <!-- The words after "on the Swiss side" are filled from data.json forest_timeline (main.js, fillMapLegend). -->
       <li><canvas class="map-swatch" data-pattern="forestDerived" width="28" height="28"></canvas><span id="legend-forest-derived">Forest this year with no map, derived by us; an assumption (lighter, with broken lines)</span></li>
       <li><canvas class="map-swatch" data-pattern="scrub" width="28" height="28"></canvas>Scrub this year, from a map (dots)</li>
-      <li><canvas class="map-swatch" data-pattern="scrubAssumed" width="28" height="28"></canvas>Scrub this year with no map: our assumption before today and a possible future after (rings; top right says which)</li>
+      <li><canvas class="map-swatch" data-pattern="scrubAssumed" width="28" height="28"></canvas>Scrub this year with no map: our assumption before today and a possible future after (rings; About this scene says which)</li>
       <li><canvas class="map-swatch" data-pattern="climb" width="28" height="28"></canvas>Young trees climbing above today's forest, after today only: a possible future (pale green flecks along the forest edge, with small triangles where a patch is big enough)</li>
       <li><canvas class="map-swatch" data-pattern="noForest" width="28" height="28"></canvas>No forest map for this year on that side (grey cross-hatch): not mapped, not "no forest"</li>
       <li><canvas class="map-swatch" data-pattern="noScrub" width="28" height="28"></canvas>No scrub map for this year on that side (grey level lines)</li>
       <li><canvas class="map-swatch" data-pattern="border" width="28" height="28"></canvas>Border between France and Switzerland (dark dashed line)</li>
       <li>Shaded relief and contour lines every 100 m (darker every 500 m), from the terrain heights</li>
     </ul>
-    <p class="map-note">Forest and scrub follow the same maps as the scene, with the same status (top right). Between two map years a spot shows once its plants are at least half grown. Young trees above today's forest show after today only, on the future you chose, by the same half-grown rule. Scrub no map shows this year is drawn with rings, and Swiss forest before its first map with broken lines: both are our assumptions. A forest map held for years it did not map has its lines slanting the other way. Where a side has no map and no assumption for this year it is hatched grey: not mapped, which is not the same as no forest. The legend lists only what this year's map shows. The edge of this map is the edge of the walkable area.</p>
+    <p class="map-note">Forest and scrub follow the same maps as the scene, with the same status (About this scene). Between two map years a spot shows once its plants are at least half grown. Young trees above today's forest show after today only, on the future you chose, by the same half-grown rule. Scrub no map shows this year is drawn with rings, and Swiss forest before its first map with broken lines: both are our assumptions. A forest map held for years it did not map has its lines slanting the other way. Where a side has no map and no assumption for this year it is hatched grey: not mapped, which is not the same as no forest. The legend lists only what this year's map shows. The edge of this map is the edge of the walkable area.</p>
     </div>
     </div>
   </dialog>

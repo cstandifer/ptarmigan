@@ -105,7 +105,7 @@ export function clearHistory() {
   el('history').innerHTML = '';
 }
 
-// The forest and scrub line, top right: for each layer, which real map each side shows this year, with its status
+// The forest and scrub line, in the About drawer (on screen top right until 2026-12-14): for each layer, which real map each side shows this year, with its status
 // in words. Tree and shrub species are never named (decision 2026-12-02).
 const sideNames = { fr: 'French side', ch: 'Swiss side' };
 const layerNames = { forest: 'Forest', scrub: 'Scrub' };
@@ -191,7 +191,7 @@ export function renderVegetation(layers, year, today) {
   el('vegetation-key').innerHTML = html;
 }
 
-// Paths and tracks (trails.js), top right, every year. Review 2026-12-12: the widths and the starts before the photos
+// Paths and tracks (trails.js), in the About drawer, every year. Review 2026-12-12: the widths and the starts before the photos
 // are our estimates, so the line says so and carries the assumption tag. trackCount: tracks on the ground this year.
 let lastTrails = '';
 export function renderTrails(year, trackCount) {
@@ -202,7 +202,7 @@ export function renderTrails(year, trackCount) {
   el('trails-key').innerHTML = html;
 }
 
-// The forest limit lines (timberline.js), top right, after today. shown: { entries, amount } or null.
+// The forest limit lines (timberline.js), in the About drawer, after today. shown: { entries, amount } or null.
 // For each side: what the line is and is not, how it is drawn (dashed or dotted), its status, its pathway and model.
 // Then that the lines fade in on an assumed timing.
 const LIMIT_TEXT = {
@@ -231,7 +231,7 @@ export function limitLabel(entry) {
     : `Projected natural forest limit, Swiss side, ${entry.pathway} (dashed) ${tag(entry.status)}`;
 }
 
-// The young trees climbing above today's forest (tree-climb.js), top right, after today on the chosen future.
+// The young trees climbing above today's forest (tree-climb.js), in the About drawer, after today on the chosen future.
 // scenario: data.json treeline_climb_scenario, or null when not shown. Words approved in Caitlin's brief, 2026-12-07.
 let lastClimb = '';
 export function renderClimb(scenario) {

@@ -43,7 +43,7 @@ The scene opens on a wide view over Balme toward Mont Blanc, then glides down to
 |---|---|
 | Ground and far mountains | Real elevation (IGN, swisstopo, Copernicus) with real aerial photos |
 | Trees and shrubs | Where the real forest and scrub maps put them for the driving years; in years with no map, a labelled assumption (see "Forest and scrub" and "Every year, 1850 to 2100" below), including the Swiss forest before 1982, derived by us |
-| Top right, Forest and Scrub lines | Which map each side shows this year, with its status in words (reconstructed, measured, missing, placeholder transition) |
+| About drawer, "What the ground shows this year" (top right until 2026-12-14) | Which map each side shows this year, with its status in words (reconstructed, measured, missing, placeholder transition) |
 | Plain neutral patches near home | Where glaciers, forest and scrub are today. Left neutral on purpose; they return as layers that change by year |
 | Amber tint, with an amber line at its bottom (when zoomed out, or always with the B key or button) | The bird's habitat band (placeholder numbers) |
 | Dark box near the bottom of the screen | A dated history event from `data.json`, shown as the clock passes its year; "Read more" opens it in the drawer with its sources. Shown only while the year is at most `eventWindowYears` (config.js, 2) past the event, so a jump clears it |
@@ -248,7 +248,7 @@ Caitlin (2026-12-08, option A): the Swiss forest before 1982 is built from the F
 
 **Route.** The derived map is a driving map for 1863 on the Swiss forest track: `drivingYears.forest.ch` starts with 1863 and `holdBeforeFirst.forest` includes `'ch'`. `data.json` has no real Swiss map for 1863 (`vegetation_layers` keeps listing only real data years), so `vegetation-layers.js` takes the map from `forest_timeline.sides.ch.derived_map` instead and marks the step `derived: true` with its `words`. A small code change (about ten lines): the earlier note said a driving year or a timeline block would need none, but a driving year needs a real `vegetation_layers` entry, and the `grow` rule can only remove cells of the first map, never add the Siegfried-only forest. Everything else (bits, shader, gradual change, held back) works unchanged.
 
-**What the visitor reads** (top right, `hud.js`; draft words for Caitlin):
+**What the visitor reads** (About drawer since 2026-12-14, `hud.js`; draft words for Caitlin):
 
 | Years | Swiss forest line |
 |---|---|

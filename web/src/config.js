@@ -16,7 +16,7 @@ export const config = {
   // card's 7 seconds cover well under a year.
   eventWindowYears: 2,
   // The text tags that float on the forest limit lines after today (main.js, placeLimitTags). Off: Caitlin found them
-  // distracting (2026-12-14). The key top right still says what each line is, with its status.
+  // distracting (2026-12-14). The About drawer still says what each line is, with its status.
   limitTagsOnGround: false,
   // Seconds the future question waits before the scene picks for the visitor (decision 2026-11-23: about 30).
   autoChoiceSeconds: 30,
