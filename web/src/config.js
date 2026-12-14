@@ -15,6 +15,9 @@ export const config = {
   // year slider, map) no card from a year passed over stays on screen. A look choice: at 5 years per minute the
   // card's 7 seconds cover well under a year.
   eventWindowYears: 2,
+  // The text tags that float on the forest limit lines after today (main.js, placeLimitTags). Off: Caitlin found them
+  // distracting (2026-12-14). The key top right still says what each line is, with its status.
+  limitTagsOnGround: false,
   // Seconds the future question waits before the scene picks for the visitor (decision 2026-11-23: about 30).
   autoChoiceSeconds: 30,
 

@@ -20,7 +20,7 @@
 
   <div id="you-label" aria-hidden="true">You</div>
   <!-- One tag per forest limit line shown after today, on the part nearest the bird (main.js, placeLimitTags).
-       The HUD line top right says the same in words. -->
+       Off unless config.js limitTagsOnGround. The HUD line top right says the same in words. -->
   <div id="timberline-labels" aria-hidden="true"></div>
 
   <!-- Always on screen: just the year and the bird's height. Everything else is in the About drawer. -->
@@ -28,6 +28,15 @@
     <span id="year-label"></span>
     <span id="elevation"></span>
     <span id="future-label"></span>
+    <!-- Year controls for demos: off until the Y key (main.js); a hidden key, decision 2026-11-23. Pause, and a slider over every year. -->
+    <div id="year-controls" hidden>
+      <div id="clock">
+        <button id="play" type="button">Pause</button>
+        <label for="year-slider" class="sr-only">Year</label>
+        <input id="year-slider" type="range" step="1">
+      </div>
+      <p id="clock-note"></p>
+    </div>
   </section>
 
   <!-- What the colours on the ground mean. The band key appears whenever the band is visible. -->
@@ -89,16 +98,6 @@
       <p class="drawer-note">Dated events with their sources (see research/sources-log.md).</p>
       <ol id="history"></ol>
     </section>
-
-    <details id="year-controls">
-      <summary>Year controls (for demos)</summary>
-      <div id="clock">
-        <button id="play" type="button">Pause</button>
-        <label for="year-slider" class="sr-only">Year</label>
-        <input id="year-slider" type="range" step="1">
-      </div>
-      <p id="clock-note"></p>
-    </details>
 
     <section>
       <h3>Credits</h3>

@@ -216,7 +216,7 @@ export function renderTimberline(shown) {
   if (shown) {
     const first = shown.entries[0].first_year;
     const lines = shown.entries.map((e) => LIMIT_TEXT[e.side](e)).join(' ');
-    html = `<span>${lines} Pale lines on the ground, each tagged. ${shown.amount < 1 ? `Fading in until ${first}` : `Faded in from today to ${first}`} ${tag('assumed timing')}.</span>`;
+    html = `<span>${lines} Pale lines on the ground. ${shown.amount < 1 ? `Fading in until ${first}` : `Faded in from today to ${first}`} ${tag('assumed timing')}.</span>`;
   }
   if (html === lastTimberline) return;
   lastTimberline = html;
@@ -224,7 +224,7 @@ export function renderTimberline(shown) {
   box.innerHTML = html;
 }
 
-// The on-ground tag for a forest limit line (HTML), with its status word, so it reads without the HUD.
+// The on-ground tag for a forest limit line (HTML), with its status word. Off unless config.limitTagsOnGround.
 export function limitLabel(entry) {
   return entry.side === 'fr'
     ? `Forest limit, French side, ${entry.pathway} (dotted): derived by us from the Swiss model; not published ${tag(entry.status)}`

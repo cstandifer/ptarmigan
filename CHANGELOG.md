@@ -3,6 +3,7 @@
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
 ## 2026-12-14
+- For the demo: Y shows the year controls (pause and the year slider) under the year, top left; they are no longer inside the About drawer. The text tags floating on the forest limit lines after today are off (`limitTagsOnGround` in `web/src/config.js`); the key top right still names each line and its status. Scrolling the About drawer or the map no longer zooms the scene.
 - Fix: the near ground did not draw on graphics cards that allow 16 textures per material (it showed as flat sky colour, with grass and stones floating on it). The trails layer had pushed the ground material to 19. The five trail maps are now packed into one texture (`trailAtlas` in `web/src/trails.js`), which brings the ground to 15. The look is unchanged.
 
 ## 2026-12-13

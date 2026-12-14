@@ -297,7 +297,9 @@ let openingDone = false;
 setTimeout(() => view.setZoomGoal(0), openingHoldSeconds * 1000);
 
 // Zoom any time: scroll or trackpad, or Z to jump between wide and close.
+// Not over the About drawer or a dialog (the map, the future question): there the wheel scrolls the text.
 window.addEventListener('wheel', (e) => {
+  if (e.target.closest?.('#drawer, dialog')) return;
   e.preventDefault();
   view.setZoomGoal(view.zoomGoal() + e.deltaY * 0.0015);
 }, { passive: false });
@@ -378,7 +380,16 @@ const slider = document.getElementById('year-slider');
 slider.min = meta.first_year;
 slider.max = meta.last_year;
 slider.addEventListener('input', () => clock.setYear(Number(slider.value)));
-document.getElementById('play').addEventListener('click', () => clock.togglePlay());
+// Let go of the slider once the year is picked, so the keys walk the bird again.
+slider.addEventListener('change', () => slider.blur());
+const playButton = document.getElementById('play');
+playButton.addEventListener('click', () => { clock.togglePlay(); playButton.blur(); });
+// The year controls sit under the year, top left. Hidden demo key: Y shows or hides them (scrubbing stays a hidden
+// key for demos, decision 2026-11-23).
+const yearControls = document.getElementById('year-controls');
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyY' && e.target.tagName !== 'INPUT') yearControls.hidden = !yearControls.hidden;
+});
 // Hidden demo key: P pauses or plays the clock (was Space until Space became the jump, 2026-12-08).
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' && e.target === document.body) { e.preventDefault(); clock.togglePlay(); }
@@ -488,7 +499,7 @@ function tagSpot(x, y, w, h, taken, hud) {
 }
 
 function placeLimitTags(limit) {
-  const tags = limit ? limit.tags : [];
+  const tags = limit && config.limitTagsOnGround ? limit.tags : [];
   while (limitTags.length < tags.length) {
     const box = document.createElement('div');
     box.className = 'limit-label';

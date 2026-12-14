@@ -33,7 +33,7 @@ Needs an internet connection each time it loads (Three.js and its Draco decoder 
 | B or "Show habitat band" | Keep the habitat band visible close up too |
 | P | Pause or play the clock (hidden demo key) |
 | Scroll, trackpad or Z | Zoom out to the whole range and back in |
-| Year controls (in the About drawer) | For demos: jump to any year. The clock keeps running from there. |
+| Year controls (press Y; they appear under the year, top left) | For demos: pause, or drag the slider to jump to any year. The clock keeps running from there. Y hides them again. |
 
 The scene opens on a wide view over Balme toward Mont Blanc, then glides down to the bird at the pass. The clock starts when it lands. The clock runs at 5 years per minute (set in `src/config.js`). At 2026 the clock stops and asks for a future: strong climate action or business as usual. If nobody answers in 30 seconds it picks one, alternating each loop. Dragging back before 2026 clears the choice. At 2100 it loops back to 1850.
 

@@ -44,6 +44,17 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
 #year-label { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 #elevation { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #future-label { font-size: 13px; font-weight: 600; margin-top: 2px; }
+/* Under the year: the year controls for demos (hidden key: Y) */
+#year-controls {
+  pointer-events: auto; margin-top: 8px; width: min(460px, calc(100vw - 32px)); padding: 6px 10px; border-radius: 8px;
+  background: rgba(255,255,255,0.9); color: #1d2329; text-shadow: none; font-size: 13px;
+}
+#year-controls[hidden] { display: none; }
+#clock { display: flex; align-items: center; gap: 8px; }
+#clock input { flex: 1; min-width: 0; }
+#clock button { font: inherit; padding: 2px 10px; min-width: 64px; cursor: pointer; }
+#clock-note { font-size: 13px; margin: 4px 0 0; color: #4a5560; }
+#clock-note:empty { display: none; }
 
 /* Top right: what the colours on the ground mean */
 #map-key {
@@ -77,7 +88,7 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
 
 /* The About drawer, from the right */
 #drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); overflow: auto;
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); overflow: auto; overscroll-behavior: contain;
   padding: 16px 18px 24px; background: rgba(255,255,255,0.97); box-shadow: -4px 0 16px rgba(0,0,0,0.2);
   font-size: 14px;
 }
@@ -95,12 +106,6 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
 #history { margin: 4px 0; padding-left: 18px; }
 #history li { margin: 4px 0; }
 #history small { color: #4a5560; }
-#year-controls { margin-top: 16px; font-size: 13px; }
-#year-controls summary { cursor: pointer; color: #4a5560; }
-#clock { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-#clock input { flex: 1; }
-#clock button { font: inherit; padding: 2px 10px; min-width: 64px; }
-#clock-note { font-size: 13px; margin: 4px 0 0; color: #4a5560; }
 #credits { font-size: 12px; line-height: 1.35; color: #33393f; }
 #credits a { color: inherit; }
 
